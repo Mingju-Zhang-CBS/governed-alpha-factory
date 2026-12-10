@@ -10,7 +10,7 @@
 enforcing that belief improve an out-of-sample portfolio?
 
 I evaluate 13 published cross-sectional factors on a point-in-time CRSP / Compustat / I/B/E/S
-panel (U.S. top 3,000, 2000–2024). Every trial goes into an append-only ledger, and significance
+panel (U.S. top 3,000, 2000–2024, plus a one-shot 2025 test). Every trial goes into an append-only ledger, and significance
 is judged against the trial count (Harvey-Liu-Zhu, Benjamini-Yekutieli, Romano-Wolf, Deflated
 Sharpe). Three admission rules are compared under rules [pre-registered](docs/PREREGISTRATION.md)
 before validation. The holdout was opened once, after a [git-tagged freeze](docs/HOLDOUT.md).
@@ -28,6 +28,7 @@ before validation. The holdout was opened once, after a [git-tagged freeze](docs
 | Research | 2000–2015 | 13 trials, 4 single-test passes, **1 survivor of every correction**: gross profitability, t = 3.73, FF5+UMD alpha t = 4.45 |
 | Validation | 2016–2020 | Governed set leads: IR 1.04 vs 0.68 naive and 0.45 kitchen sink. The rejected asset-growth factor turns negative (t = −1.49) |
 | Holdout | 2021–2024, 48 months | Governed 0.48, naive 0.75, kitchen sink 0.80. **Primary hypothesis not supported** |
+| Fresh 2025 | 12 months, opened once after a [second freeze](docs/PREREGISTRATION_FRESH2025.md) | All three lose: governed −1.06, naive −1.44, kitchen sink −1.45 as profitability (RMW) fell 13%. Governed loses least; nothing significant |
 
 **Research judgment:** the multiple-testing layer did its narrow job: it rejected the factor that
 later reversed and kept the one that stayed positive. Its benefit for a combined portfolio is
@@ -62,8 +63,21 @@ combine all 17 signals at the stock level, net of measured costs. LightGBM is th
 (rank IC 0.048 research, 0.050 validation) and is selected on validation, but every combination
 loses money net in 2016–2020, when the single-factor governed portfolio earns IR 0.99. In the reused
 holdout GBM earns IR 1.05 against 0.43, with no significant alpha beyond FF5 + UMD and the governed
-portfolio. The two out-of-sample windows disagree, which is why the next step is a frozen evaluation
-on post-2024 data. [ML report](reports/ml/REPORT_ML.md)
+portfolio. The two out-of-sample windows disagree, so a frozen 2025 test followed. [ML report](reports/ml/REPORT_ML.md)
+
+## Extension 4: one-shot test on unseen 2025 data
+
+Every model, weight and selection was [frozen and tagged](docs/PREREGISTRATION_FRESH2025.md) before any
+2025 row was downloaded. 2025 CRSP comes from the new CIZ format, validated row by row on the 2024
+overlap. **Every frozen portfolio lost money.** The equity portfolios fell 16–19% net, and the ML
+combinations fell 4–6%, as the profitability premium reversed (RMW −13%). The governed portfolio
+lost less than naive and kitchen sink, which agrees with validation, not with 2021–2024. GBM lost
+less than governed, which agrees with 2021–2024, not with validation. GBM beat the fitting-free
+composite in all three out-of-sample windows, by about 2% a year, never significantly. With 12
+months no comparison could be significant, as stated in advance.
+[2025 report](reports/fresh2025/REPORT_FRESH2025.md)
+
+![Frozen portfolios in 2025](reports/fresh2025/fresh_2025_cumulative.png)
 
 ## Skills demonstrated
 
@@ -77,7 +91,7 @@ on post-2024 data. [ML report](reports/ml/REPORT_ML.md)
 | Machine learning | Walk-forward ridge and LightGBM with label-gap purging, research-only tuning, importance ([ml.py](gaf/ml.py)) |
 | Factor evaluation | Industry neutralization, turnover-based costs, Newey-West spanning regressions ([engine.py](gaf/engine.py)) |
 | Portfolio construction | Correlation-capped admission, shrinkage mean-variance, volatility targeting ([stages.py](gaf/stages.py)) |
-| Research protocol | Pre-registration, tagged freeze, hash-checked holdout gate, trial ledger ([reports](reports)) |
+| Research protocol | Pre-registration, two tagged freezes, hash-checked holdout gates, trial ledger ([reports](reports)) |
 
 ## Complete workflow
 

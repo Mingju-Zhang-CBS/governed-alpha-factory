@@ -1,0 +1,14 @@
+{
+  "label": "post-hoc diagnostic, not pre-registered",
+  "governed_beta_on_rmw_2016_2024": 0.583,
+  "governed_alpha_monthly_2016_2024": 0.0034,
+  "rmw_2025_sum_of_monthly": -0.131,
+  "governed_2025_sum_of_monthly_measured": -0.158,
+  "governed_2025_slope_part": -0.0764,
+  "corr_with_rmw_2025": {
+    "governed": 0.719,
+    "naive": 0.672,
+    "kitchen_sink": 0.666,
+    "gbm": 0.753
+  }
+}

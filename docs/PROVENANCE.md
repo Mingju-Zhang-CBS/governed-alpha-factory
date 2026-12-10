@@ -39,3 +39,11 @@ original freeze commit.
 traded dollar). Found while building the measured-cost extension, fixed in `gaf/engine.py` with a
 regression test, and documented in [reports/costs/REPORT_COSTS.md](../reports/costs/REPORT_COSTS.md).
 Superseded option results are kept in `reports/options_v1_superseded/`.
+
+## 2025 extension
+
+Pulled 2026-12-10 by `gaf/data/pull_2025.py`, after tag `fresh-2025-freeze`. Sources: `crsp.msf_v2`
+(CIZ; 2024 rows used only to validate the mapping), `comp.funda` and `ibes.statsumu_epsus` (2025 rows),
+refreshed CCM, I/B/E/S and OptionMetrics links, `optionm.vsurfd2025` / `hvold2025` (ending
+2025-08-29), and `taqmsec.wrds_iid_2025` aggregated per symbol-month and linked through the last
+2024 TAQ–CRSP link row. Row-level files stay in `private-data/ext2025/` (git-ignored).

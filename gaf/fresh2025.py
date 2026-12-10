@@ -178,6 +178,8 @@ def _stats(x):
 
 def _paired(a, b):
     d = (a - b).dropna()
+    if len(d) == 0:
+        return {"months": 0, "diff_ann": np.nan, "t": np.nan}
     return {"months": len(d), "diff_ann": d.mean() * 12,
             "t": d.mean() / d.std(ddof=1) * np.sqrt(len(d)) if len(d) > 1 else np.nan}
 
@@ -226,8 +228,8 @@ def main(argv=None):
     # 3. Pre-registered comparisons F1-F4, with sign agreement against earlier windows (measured history
     #    for ML comes from the published series; equity history is recomputed and checked above).
     def hist(cm, name, win):
-        if name in hist_ml and cm == "measured":
-            return window(hist_ml[name], win)
+        if name in hist_ml:                    # published ML history exists under measured costs only
+            return window(hist_ml[name], win) if cm == "measured" else pd.Series(dtype=float)
         return window(P[(cm, name)], win)
 
     tests = [("F1a", "governed", "naive"), ("F1b", "governed", "kitchen_sink"), ("F2", "gbm", "governed"),
@@ -240,7 +242,8 @@ def main(argv=None):
             for win in ("validation", "reused_holdout"):
                 h = _paired(hist(cm, x, win), hist(cm, z, win))
                 row[f"diff_ann_{win}"] = h["diff_ann"]
-                row[f"agrees_{win}"] = bool(np.sign(h["diff_ann"]) == np.sign(fresh["diff_ann"]))
+                row[f"agrees_{win}"] = (None if pd.isna(h["diff_ann"])
+                                        else bool(np.sign(h["diff_ann"]) == np.sign(fresh["diff_ann"])))
             comp.append(row)
     comp = pd.DataFrame(comp)
     comp.to_csv(OUT / "preregistered_comparisons.csv", float_format="%.4f", index=False)
@@ -257,7 +260,11 @@ def main(argv=None):
                         "alpha_ann": sp["alpha_ann"], "alpha_t": sp["alpha_t"]}
 
     ledger = governance.TrialLedger(Path("local-runs/real-research/trial_ledger.jsonl"))
+    seen = set(ledger.frame()["trial_id"]) if ledger.path.exists() else set()
     for (cm, name), x in P.items():
+        spec = json.dumps({"factor": f"fresh:{name}", "params": {"cost_model": cm}}, sort_keys=True)
+        if hashlib.sha256(f"{spec}|fresh_2025".encode()).hexdigest()[:12] in seen:
+            continue                           # a documented re-run must not double-record
         ledger.record(f"fresh:{name}", {"cost_model": cm}, "fresh_2025", _stats(window(x, "fresh_2025")))
 
     summary = {"tag": TAG, "data_checks": r["info"], "reproduction_flat_2021_2024": {

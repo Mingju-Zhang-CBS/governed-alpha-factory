@@ -7,3 +7,11 @@
 4. The holdout (2021-01 onward) is evaluated once by `python -m gaf --holdout`.
    The code refuses to run unless the frozen file exists and matches its committed hash.
 5. Whatever the holdout shows is reported, including failure.
+
+## Second freeze: 2025
+
+After the 2021–2024 holdout had been reused by two extensions, a second freeze was tagged
+(`fresh-2025-freeze`, [pre-registration](PREREGISTRATION_FRESH2025.md)) before any 2025 stock-level
+data was downloaded. `python -m gaf.fresh2025` refuses to run unless the frozen selection, the options
+summary and the ML summary match their tagged content. It was run once; see
+[the 2025 report](../reports/fresh2025/REPORT_FRESH2025.md).
