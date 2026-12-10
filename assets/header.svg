@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="220" viewBox="0 0 1200 220" role="img" aria-labelledby="t d">
+<title id="t">Governed Alpha Factory</title><desc id="d">Which equity signals deserve belief</desc>
+<rect width="1200" height="220" rx="18" fill="#101928"/>
+<g fill="#36B3A8" opacity=".75"><rect x="860" y="128" width="22" height="40" rx="3"/><rect x="896" y="104" width="22" height="64" rx="3"/><rect x="932" y="140" width="22" height="28" rx="3"/><rect x="968" y="84" width="22" height="84" rx="3"/><rect x="1004" y="120" width="22" height="48" rx="3"/><rect x="1040" y="150" width="22" height="18" rx="3"/><rect x="1076" y="112" width="22" height="56" rx="3"/></g>
+<path d="M848 96 H1112" stroke="#F5F7FA" stroke-width="3" stroke-dasharray="10 8" opacity=".85"/>
+<circle cx="979" cy="84" r="7" fill="#F5F7FA"/><path d="M44 40 H103" stroke="#36B3A8" stroke-width="5"/>
+<text x="44" y="116" font-family="Arial,sans-serif" font-size="58" font-weight="700" fill="#F5F7FA">Governed Alpha Factory</text>
+<text x="46" y="172" font-family="Arial,sans-serif" font-size="24" fill="#b9d0d7">Which equity signals deserve belief</text></svg>

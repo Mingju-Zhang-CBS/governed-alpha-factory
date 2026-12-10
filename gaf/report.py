@@ -4,6 +4,7 @@ from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
+import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -19,20 +20,34 @@ def main(cache=Path("local-runs/factor_returns.pkl"), out=Path("reports")):
     frozen = json.loads(stages.FROZEN.read_text())
     combos = pd.DataFrame({k: stages.combine(r, pd.Series(v["weights"])) for k, v in frozen.items()})
 
-    fig, ax = plt.subplots(figsize=(10, 4.8))
-    colors = {"governed": "#1f5fa8", "naive": "#d08a1e", "kitchen_sink": "#7a7a7a"}
     rend, vend = pd.Timestamp(study["split"]["research_end"]), pd.Timestamp(study["split"]["validation_end"])
-    seg = pd.Series(np.select([combos.index <= rend, combos.index <= vend], [0, 1], 2), index=combos.index)
-    for k in ["governed", "naive", "kitchen_sink"]:
-        lr = np.log1p(combos[k].fillna(0))
-        cum = lr.groupby(seg).cumsum()                                        # restart at each period
-        for i in range(3):
-            ax.plot(cum[seg == i], label=k if i == 0 else None, color=colors[k], lw=1.8)
-    ax.axvspan(rend, vend, color="#f2e6c9", alpha=0.6, label="validation (selection)")
-    ax.axvspan(vend, combos.index.max(), color="#d9ead3", alpha=0.7, label="holdout (opened once)")
-    ax.set_ylabel("cumulative log return within period\n(10% target vol, net of costs)")
-    ax.set_title("Combined portfolios by admission rule (each period restarts at zero)")
-    ax.legend(loc="upper left", fontsize=8)
+    periods = [("Research 2000-2015\nin-sample: weights estimated here", combos[combos.index <= rend]),
+               ("Validation 2016-2020\nout-of-sample: method selected here", combos[(combos.index > rend) & (combos.index <= vend)]),
+               ("Holdout 2021-2024\nout-of-sample: opened once", combos[combos.index > vend])]
+    colors = {"governed": "#1f5fa8", "naive": "#d08a1e", "kitchen_sink": "#7a7a7a"}
+    fig, axes = plt.subplots(1, 3, figsize=(13, 4.6), gridspec_kw={"width_ratios": [16, 5, 4]})
+    for i, (ax, (title, seg)) in enumerate(zip(axes, periods)):
+        start = seg.index[0] - pd.offsets.MonthEnd(1)
+        for k in ["governed", "naive", "kitchen_sink"]:
+            r_ = seg[k].dropna()
+            path = pd.concat([pd.Series([0.0], index=[start]), np.log1p(r_).cumsum()])  # starts at 0
+            ir = r_.mean() / r_.std() * np.sqrt(12)
+            ax.plot(path, color=colors[k], lw=1.8, label=f"{k}  IR {ir:.2f}")
+        ax.axhline(0, color="black", lw=0.6)
+        ax.set_title(title, fontsize=10)
+        ax.legend(loc="upper left", fontsize=8, frameon=False)
+        ax.tick_params(labelsize=8)
+        ax.xaxis.set_major_locator(mdates.YearLocator(base=4 if i == 0 else 1))
+        ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
+        if i == 0:
+            ax.set_ylabel("cumulative log return\n(10% target vol, net of 10 bp costs)", fontsize=9)
+    lo = min(axes[1].get_ylim()[0], axes[2].get_ylim()[0])
+    hi = max(axes[1].get_ylim()[1], axes[2].get_ylim()[1])
+    for ax in axes[1:]:
+        ax.set_ylim(lo, hi)                                                   # out-of-sample panels share scale
+    axes[1].set_facecolor("#fbf6ea")
+    axes[2].set_facecolor("#eef6ec")
+    fig.suptitle("Combined portfolios by admission rule: each period starts at zero", fontsize=12)
     fig.tight_layout()
     fig.savefig(out / "holdout" / "combined_portfolios.png", dpi=150)
     plt.close(fig)

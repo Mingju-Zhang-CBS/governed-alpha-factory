@@ -8,7 +8,13 @@ version = "0.1.0"
 description = "Multiple-testing-aware cross-sectional equity factor research on CRSP/Compustat/I/B/E/S with a locked holdout"
 requires-python = ">=3.12,<3.13"
 license = {file = "LICENSE"}
+authors = [{name = "Mingju Zhang"}]
+readme = "README.md"
 dependencies = ["numpy>=1.26,<3", "pandas>=2.2,<3", "matplotlib>=3.8,<4"]
+
+[project.urls]
+Repository = "https://github.com/Mingju-Zhang-CBS/governed-alpha-factory"
+Report = "https://github.com/Mingju-Zhang-CBS/governed-alpha-factory/blob/main/reports/REPORT.md"
 
 [project.optional-dependencies]
 test = ["pytest>=8,<10"]

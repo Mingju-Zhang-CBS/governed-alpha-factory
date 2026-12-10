@@ -1,61 +1,97 @@
+![Governed Alpha Factory — Which equity signals deserve belief](assets/header.svg)
+
+[![Tests and synthetic demo](https://github.com/Mingju-Zhang-CBS/governed-alpha-factory/actions/workflows/checks.yml/badge.svg)](https://github.com/Mingju-Zhang-CBS/governed-alpha-factory/actions/workflows/checks.yml)
+
+[Research Studio](https://github.com/Mingju-Zhang-CBS) · [Research map](https://github.com/Mingju-Zhang-CBS/Quant)
+
 # Governed Alpha Factory
 
 **Question:** When many equity signals can be tested cheaply, which deserve belief, and does
 enforcing that belief improve an out-of-sample portfolio?
 
 I evaluate 13 published cross-sectional factors on a point-in-time CRSP / Compustat / I/B/E/S
-panel (U.S. top 3,000, 2000–2024). Every trial goes into an append-only ledger, and each factor is
-judged with Harvey-Liu-Zhu, Benjamini-Yekutieli FDR, Romano-Wolf step-down and the Deflated
-Sharpe Ratio. Three admission rules (governed, naive t > 1.96, kitchen sink) are then compared out of
-sample under rules [pre-registered](docs/PREREGISTRATION.md) and committed before validation. The holdout
-was opened once, after a [tagged freeze](docs/HOLDOUT.md).
+panel (U.S. top 3,000, 2000–2024). Every trial goes into an append-only ledger, and significance
+is judged against the trial count (Harvey-Liu-Zhu, Benjamini-Yekutieli, Romano-Wolf, Deflated
+Sharpe). Three admission rules are compared under rules [pre-registered](docs/PREREGISTRATION.md)
+before validation. The holdout was opened once, after a [git-tagged freeze](docs/HOLDOUT.md).
 
-## Read the result first
+[Results](reports/REPORT.md) · [Methods](docs/METHODS.md) · [Discussion](docs/DISCUSSION.md) · [Provenance](docs/PROVENANCE.md) · [Data rights](docs/DATA_RIGHTS.md)
 
-- **Research (2000–2015):** 13 trials, 2 single-test passes, **1 survivor of every correction**:
-  gross profitability, t = 3.58, FF5+UMD alpha t = 4.15.
-- **Validation (2016–2020):** the governed set leads (IR 1.01 vs 0.62 naive, 0.29 kitchen sink). The
-  factor governance rejected, asset growth, reverses sign.
-- **Holdout (2021–2024, 48 months):** governed IR 0.44, naive 0.69, kitchen sink 0.66.
-  **The primary hypothesis is not supported.** The paired differences have |t| < 0.7, and an IR of
-  about 1.0 would be needed for t = 2. The holdout cannot rank the rules.
-- The surviving factor's holdout alpha against FF5+UMD is ≈ 0: its premium now sits in the
-  profitability factor.
+## Read the recorded result first
+
+| Stage | Window | Outcome |
+|---|---|---|
+| Research | 2000–2015 | 13 trials, 2 single-test passes, **1 survivor of every correction**: gross profitability, t = 3.58, FF5+UMD alpha t = 4.15 |
+| Validation | 2016–2020 | Governed set leads: IR 1.01 vs 0.62 naive and 0.29 kitchen sink. The rejected factor (asset growth) reverses sign |
+| Holdout | 2021–2024, 48 months | Governed 0.44, naive 0.69, kitchen sink 0.66. **Primary hypothesis not supported** |
+
+**Research judgment:** the multiple-testing layer did its narrow job: it rejected the factor that
+later reversed and kept the one that stayed positive. Its benefit for a combined portfolio is
+not demonstrated. The paired holdout differences have |t| < 0.7, and an IR of about 1.0 would
+be needed for t = 2 over 48 months. The surviving factor's holdout alpha against FF5+UMD is ≈ 0,
+consistent with its premium being absorbed by the profitability factor. These results are
+reported as recorded.
 
 ![Combined portfolios by admission rule](reports/holdout/combined_portfolios.png)
 
-Full analysis, tables and limitations: **[reports/REPORT.md](reports/REPORT.md)**.
-
 ## Skills demonstrated
 
-| Capability | Where to look |
+| Capability | Inspectable evidence |
 |---|---|
-| Point-in-time data engineering: delisting returns, CCM and I/B/E/S date-valid links, reporting lags | [gaf/data/panel.py](gaf/data/panel.py), [docs/wrds_sql](docs/wrds_sql) |
-| Look-ahead protection: corrupting all post-cutoff inputs leaves every earlier signal unchanged | [tests/test_pipeline.py](tests/test_pipeline.py) |
-| Multiple-testing inference: DSR, Romano-Wolf block bootstrap, BY-FDR, HLZ | [gaf/governance.py](gaf/governance.py) |
-| Factor evaluation: industry neutralization, turnover-based costs, Newey-West spanning regressions | [gaf/engine.py](gaf/engine.py) |
-| Portfolio construction: correlation-capped admission, shrinkage mean-variance, volatility targeting | [gaf/stages.py](gaf/stages.py) |
-| Research protocol: pre-registration, git-tagged freeze, hash-checked holdout gate, negative results kept | [docs](docs), git tags |
+| Point-in-time data engineering | Delisting returns, date-valid CCM and I/B/E/S links, reporting lags ([panel.py](gaf/data/panel.py), [wrds_sql](docs/wrds_sql)) |
+| Look-ahead protection | Corrupting every post-cutoff input leaves all earlier signals bit-identical ([tests](tests/test_pipeline.py)) |
+| Multiple-testing inference | Deflated Sharpe, Romano-Wolf block bootstrap, BY-FDR, HLZ ([governance.py](gaf/governance.py)) |
+| Factor evaluation | Industry neutralization, turnover-based costs, Newey-West spanning regressions ([engine.py](gaf/engine.py)) |
+| Portfolio construction | Correlation-capped admission, shrinkage mean-variance, volatility targeting ([stages.py](gaf/stages.py)) |
+| Research protocol | Pre-registration, tagged freeze, hash-checked holdout gate, trial ledger ([reports](reports)) |
 
-## Run it
+## Complete workflow
 
-```
+![Workflow](assets/workflow.svg)
+
+1. Build a monthly point-in-time panel; every column on row (stock, t) is known at the close of t.
+2. Compute 13 literature-signed factors; no sign is fitted to data.
+3. Evaluate industry-neutral long-short portfolios net of costs; record every trial.
+4. Judge research-period significance against the number of trials.
+5. Admit factors under three rules, combine them with three methods, and select a method on validation.
+6. Freeze the selection, tag the commit and open the holdout once.
+
+## Reproduce the study
+
+Use **Python 3.12**:
+
+```text
 python -m pip install -e .[test]
-python -m pytest                                    # 6 tests, synthetic data only
-python -m gaf --demo                                # synthetic market: 2 planted effects, 9 nulls
-python -m gaf --data private-data                   # research stage (needs your own WRDS extracts)
-python -m gaf --data private-data --stage validation
-python -m gaf --data private-data --stage holdout   # refuses unless the freeze matches the tag
-python -m gaf.report
+python -m pytest                                     # synthetic only; includes the look-ahead test
+python -m gaf --demo                                 # synthetic market: 2 planted effects, 9 nulls
+```
+
+The real-data stages need your own WRDS extracts in `private-data/` ([queries](docs/wrds_sql)) and
+the public Ken French factor files in `data-public/`:
+
+```text
+python -m gaf --data private-data                    # research stage and trial ledger
+python -m gaf --data private-data --stage validation # writes reports/frozen_selection.json
+python -m gaf --data private-data --stage holdout    # refuses unless the freeze matches the tag
+python -m gaf.report                                 # figure and post-hoc diagnostics
+```
+
+## Repository layout
+
+```text
+gaf/            panel construction, factors, engine, governance, stages, report
+configs/        frozen study design (sample, splits, governance, costs)
+docs/           methods, pre-registration, holdout protocol, provenance, data rights, extract SQL
+reports/        research verdict, validation and holdout aggregates, trial ledger, figure, REPORT.md
+tests/          look-ahead corruption, neutrality, multiple-testing and combination tests
 ```
 
 ## Data and provenance
 
-WRDS extracts (CRSP monthly stock file, Compustat annual, CCM link, I/B/E/S unadjusted summary,
-I/B/E/S-CRSP link) are licensed and never committed. Only portfolio-level aggregates are published
-([DATA_RIGHTS](docs/DATA_RIGHTS.md)). Fama-French factors come from the public Ken French library.
-This code was written independently for this portfolio from published research ([CLEAN_ROOM](CLEAN_ROOM.md)),
-with AI assistance.
+CRSP, Compustat and I/B/E/S data are licensed through WRDS and are never committed. Only
+portfolio-level aggregates are published. The code was written independently for this portfolio
+from published research, with AI assistance ([PROVENANCE](docs/PROVENANCE.md),
+[CLEAN_ROOM](CLEAN_ROOM.md)).
 
 Related: [Agentic Quant Research](https://github.com/Mingju-Zhang-CBS/agentic-quant-research) is the
-synthetic precursor of this workflow. [Research directory](https://github.com/Mingju-Zhang-CBS/Quant).
+synthetic precursor of this workflow.

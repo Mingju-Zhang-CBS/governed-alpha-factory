@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="170" viewBox="0 0 1200 170" role="img" aria-labelledby="t">
+<title id="t">Workflow: data, factors, ledger, governance, validation, freeze, holdout</title>
+<rect width="1200" height="170" rx="14" fill="#f6f8fa"/>
+<g font-family="Arial,sans-serif" font-size="15" text-anchor="middle">
+<g fill="#ffffff" stroke="#36B3A8" stroke-width="2">
+<rect x="20" y="45" width="140" height="70" rx="10"/><rect x="190" y="45" width="140" height="70" rx="10"/><rect x="360" y="45" width="140" height="70" rx="10"/><rect x="530" y="45" width="140" height="70" rx="10"/><rect x="700" y="45" width="140" height="70" rx="10"/><rect x="870" y="45" width="140" height="70" rx="10"/></g>
+<rect x="1040" y="45" width="140" height="70" rx="10" fill="#d9ead3" stroke="#2f7d4a" stroke-width="2"/>
+<g fill="#101928" font-weight="700"><text x="90" y="76">PIT panel</text><text x="260" y="76">13 factors</text><text x="430" y="76">Trial ledger</text><text x="600" y="76">Governance</text><text x="770" y="76">Validation</text><text x="940" y="76">Freeze + tag</text><text x="1110" y="76">Holdout</text></g>
+<g fill="#4a5565" font-size="12"><text x="90" y="96">CRSP·Compustat·IBES</text><text x="260" y="96">literature-signed</text><text x="430" y="96">every trial, append-only</text><text x="600" y="96">HLZ·BY·RW·DSR</text><text x="770" y="96">method choice</text><text x="940" y="96">hash-checked</text><text x="1110" y="96">opened once</text></g>
+<g stroke="#101928" stroke-width="2"><path d="M160 80h30M330 80h30M500 80h30M670 80h30M840 80h30M1010 80h30"/></g>
+<text x="600" y="150" fill="#4a5565" font-size="13">research 2000–2015 · validation 2016–2020 · holdout 2021–2024</text></g></svg>

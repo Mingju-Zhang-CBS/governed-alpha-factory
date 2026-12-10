@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you refer to this study, please cite it as below."
+title: "Governed Alpha Factory: multiple-testing-aware equity factor research with a pre-registered holdout"
+authors:
+  - family-names: Zhang
+    given-names: Mingju
+    affiliation: Columbia Business School
+repository-code: "https://github.com/Mingju-Zhang-CBS/governed-alpha-factory"
+license: MIT
+version: 0.1.0
+date-released: 2026-12-09
