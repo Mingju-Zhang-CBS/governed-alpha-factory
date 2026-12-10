@@ -1,0 +1,4 @@
+set,method,members,months,ann_ret,ann_vol,ir,t_stat,max_dd,ff6_alpha_ann,ff6_alpha_t
+governed,ew,gross_profitability,48,0.0426,0.0966,0.4407,0.8814,-0.1651,0.0043,0.0999
+kitchen_sink,mvo_lw,"gross_profitability, asset_growth, book_to_market, illiquidity, analyst_revision, reversal_1m",48,0.0637,0.0963,0.6617,1.3234,-0.1833,0.0204,0.4586
+naive,mvo_lw,"gross_profitability, asset_growth",48,0.0625,0.0906,0.6906,1.3812,-0.1372,0.0215,0.5532
