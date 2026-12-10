@@ -16,3 +16,4 @@ catboost_info/
 *.parquet
 data-public/*.zip
 MANIFEST.json
+!reports/**/*.csv

@@ -1,0 +1,10 @@
+set,method,members,months,ann_ret,ann_vol,ir,t_stat,max_dd,ff6_alpha_ann,ff6_alpha_t
+governed,ew,gross_profitability,60,0.0940,0.0932,1.0087,2.2555,-0.0770,0.0974,2.1856
+governed,ivol,gross_profitability,60,0.0940,0.0932,1.0087,2.2555,-0.0770,0.0974,2.1856
+governed,mvo_lw,gross_profitability,60,0.0940,0.0932,1.0087,2.2555,-0.0770,0.0974,2.1856
+naive,ew,"gross_profitability, asset_growth",60,0.0351,0.0726,0.4828,1.0795,-0.0940,0.0635,2.0506
+naive,ivol,"gross_profitability, asset_growth",60,0.0235,0.0699,0.3354,0.7501,-0.1056,0.0558,1.9836
+naive,mvo_lw,"gross_profitability, asset_growth",60,0.0466,0.0758,0.6146,1.3742,-0.0923,0.0708,2.0978
+kitchen_sink,ew,"gross_profitability, asset_growth, book_to_market, illiquidity, analyst_revision, reversal_1m",60,-0.0230,0.0870,-0.2639,-0.5901,-0.2935,0.0283,1.5978
+kitchen_sink,ivol,"gross_profitability, asset_growth, book_to_market, illiquidity, analyst_revision, reversal_1m",60,-0.0278,0.0813,-0.3420,-0.7647,-0.2811,0.0308,1.6284
+kitchen_sink,mvo_lw,"gross_profitability, asset_growth, book_to_market, illiquidity, analyst_revision, reversal_1m",60,0.0233,0.0792,0.2935,0.6563,-0.1666,0.0654,2.1431
