@@ -1,0 +1,8 @@
+{
+  "gbm-governed validation": -1.64,
+  "gbm-governed holdout": 2.05,
+  "ew_composite-governed validation": -3.04,
+  "ew_composite-governed holdout": 1.18,
+  "gbm-ew validation (unscaled)": 1.57,
+  "gbm-ew holdout (unscaled)": 0.75
+}

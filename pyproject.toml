@@ -17,6 +17,7 @@ Repository = "https://github.com/Mingju-Zhang-CBS/governed-alpha-factory"
 Report = "https://github.com/Mingju-Zhang-CBS/governed-alpha-factory/blob/main/reports/REPORT.md"
 
 [project.optional-dependencies]
+ml = ["scikit-learn>=1.4,<2", "lightgbm>=4.6,<5"]
 test = ["pytest>=8,<10"]
 
 [tool.setuptools.packages.find]

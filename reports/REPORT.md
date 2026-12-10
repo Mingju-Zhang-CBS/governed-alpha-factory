@@ -80,6 +80,8 @@ Post-hoc diagnostics (not pre-registered, [posthoc_diagnostics.json](holdout/pos
 - [Option-implied signals](options/REPORT_OPTIONS.md): strong research signals that fail a pre-specified
   timing check and are unstable out of sample.
 - [Measured transaction costs and erratum](costs/REPORT_COSTS.md).
+- [Machine-learning combination](ml/REPORT_ML.md): higher prediction accuracy without stable net value;
+  the validation and reused-holdout windows disagree.
 
 ## Limitations
 

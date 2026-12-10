@@ -55,6 +55,16 @@ large, liquid names and get cheaper. Under measured costs, gross profitability's
 drops to 0.943, so admission at the margin depends on the cost model. Building this extension
 exposed the cost double-count corrected above. [Cost report and erratum](reports/costs/REPORT_COSTS.md)
 
+## Extension 3: machine-learning combination
+
+[Pre-registered](docs/PREREGISTRATION_ML.md) walk-forward models (annual refits, one-month label gap)
+combine all 17 signals at the stock level, net of measured costs. LightGBM is the most accurate model
+(rank IC 0.048 research, 0.050 validation) and is selected on validation, but every combination
+loses money net in 2016–2020, when the single-factor governed portfolio earns IR 0.99. In the reused
+holdout GBM earns IR 1.05 against 0.43, with no significant alpha beyond FF5 + UMD and the governed
+portfolio. The two out-of-sample windows disagree, which is why the next step is a frozen evaluation
+on post-2024 data. [ML report](reports/ml/REPORT_ML.md)
+
 ## Skills demonstrated
 
 | Capability | Inspectable evidence |
@@ -64,6 +74,7 @@ exposed the cost double-count corrected above. [Cost report and erratum](reports
 | Multiple-testing inference | Deflated Sharpe, Romano-Wolf block bootstrap, BY-FDR, HLZ ([governance.py](gaf/governance.py)) |
 | Cross-asset signals | OptionMetrics implied-volatility surface, timing robustness, incremental spanning ([extensions.py](gaf/extensions.py)) |
 | Transaction costs | Stock-level effective spreads, imputation model, break-even costs ([costs.py](gaf/costs.py), [cost_study.py](gaf/cost_study.py)) |
+| Machine learning | Walk-forward ridge and LightGBM with label-gap purging, research-only tuning, importance ([ml.py](gaf/ml.py)) |
 | Factor evaluation | Industry neutralization, turnover-based costs, Newey-West spanning regressions ([engine.py](gaf/engine.py)) |
 | Portfolio construction | Correlation-capped admission, shrinkage mean-variance, volatility targeting ([stages.py](gaf/stages.py)) |
 | Research protocol | Pre-registration, tagged freeze, hash-checked holdout gate, trial ledger ([reports](reports)) |
@@ -84,7 +95,7 @@ exposed the cost double-count corrected above. [Cost report and erratum](reports
 Use **Python 3.12**:
 
 ```text
-python -m pip install -e .[test]
+python -m pip install -e .[test,ml]
 python -m pytest                                     # synthetic only; includes the look-ahead test
 python -m gaf --demo                                 # synthetic market: 2 planted effects, 9 nulls
 ```
@@ -101,6 +112,7 @@ python -m gaf.data.pull_optionm --user YOU           # month-end OptionMetrics e
 python -m gaf --data private-data --extension options
 python -m gaf.data.pull_costs --user YOU             # monthly effective spreads (your WRDS login)
 python -m gaf.cost_study --data private-data
+python -m gaf.ml_study --data private-data
 ```
 
 ## Repository layout

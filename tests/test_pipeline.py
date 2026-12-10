@@ -126,3 +126,32 @@ def test_cost_charges_each_traded_dollar_one_half_spread():
     assert np.isclose(flat["net"].iloc[2], 0.0)
     w = np.array([-0.375, -0.125, 0.125, 0.375]) * (1 / 1.0)
     assert np.isclose(-per["net"].iloc[1], (2 * np.abs(w) * np.array([1, 2, 3, 4]) * 0.001).sum())
+
+
+def test_ml_walk_forward_uses_only_realized_labels():
+    from gaf import ml
+    rng = np.random.default_rng(4)
+    dates = pd.Series(np.repeat(pd.date_range("2000-01-31", "2008-12-31", freq="ME"), 50))
+    X = pd.DataFrame(rng.normal(size=(len(dates), 3)), columns=list("abc"))
+    y = pd.Series(0.3 * X["a"] + rng.normal(size=len(dates)))
+    base, _ = ml.walk_forward(X, y, dates, ml.ridge(10), last_year=2008)
+    # corrupt every label from December 2005 on and every feature after 2006: 2006 predictions
+    # must not change (they may use labels only through November 2005)
+    y2, X2 = y.copy(), X.copy()
+    y2[dates >= "2005-12-01"] = rng.normal(size=(dates >= "2005-12-01").sum()) * 100
+    X2.loc[dates >= "2007-01-01"] = 99.0
+    bad, _ = ml.walk_forward(X2, y2, dates, ml.ridge(10), last_year=2008)
+    yr = dates.dt.year
+    assert np.allclose(base[yr == 2006], bad[yr == 2006])
+    assert np.isnan(base[yr < ml.FIRST_YEAR]).all()
+    assert not np.allclose(base[yr == 2007], bad[yr == 2007])     # sanity: corruption does bite later
+
+
+def test_rank_features_neutral_fill_and_universe():
+    from gaf import ml
+    panel = pd.DataFrame({"date": pd.to_datetime(["2001-01-31"] * 4), "in_universe": [True, True, True, False],
+                          "fwd_ret": [0.1, 0.0, -0.1, 0.5]})
+    sig = pd.DataFrame({"a": [1.0, np.nan, 3.0, 9.0]})
+    X = ml.rank_features(panel, sig)
+    assert X["a"].tolist()[:3] == [0.0, 0.0, 0.5] and np.isnan(X["a"].iloc[3])
+    assert ml.rank_target(panel).notna().sum() == 3

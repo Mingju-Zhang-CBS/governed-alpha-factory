@@ -1,0 +1,9 @@
+family,config,mean_ic,ic_t,months
+ridge,ridge_a1,0.04238,5.04626,132
+ridge,ridge_a10,0.04238,5.04626,132
+ridge,ridge_a100,0.04239,5.04656,132
+ridge,ridge_a1000,0.04240,5.04754,132
+gbm,gbm_l15_t100,0.04777,6.83023,132
+gbm,gbm_l15_t300,0.04852,7.43169,132
+gbm,gbm_l63_t100,0.04928,7.70562,132
+gbm,gbm_l63_t300,0.04694,8.31197,132

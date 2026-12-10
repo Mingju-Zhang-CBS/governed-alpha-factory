@@ -1,0 +1,9 @@
+{
+  "chosen_configs": {
+    "ew_composite": "ew_composite",
+    "ridge": "ridge_a1000",
+    "gbm": "gbm_l63_t100"
+  },
+  "primary_gbm_minus_ew_validation_ir": 0.5547701913627338,
+  "selected_by_validation": "gbm"
+}
