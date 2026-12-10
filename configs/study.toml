@@ -1,0 +1,28 @@
+# Frozen study design. Changing any value after the holdout is opened invalidates the holdout claim.
+[sample]
+start = "2000-01-31"
+end = "2024-12-31"
+min_price = 5.0
+top_n_by_mktcap = 3000
+share_codes = [10, 11]
+exchange_codes = [1, 2, 3]
+
+[split]
+research_end = "2015-12-31"     # factor design and admission
+validation_end = "2020-12-31"   # selection and combination weights
+# holdout = everything after validation_end; opened exactly once (see docs/HOLDOUT.md)
+
+[visibility]
+compustat_annual_lag_months = 6   # used when rdq is missing (Fama-French convention)
+compustat_quarterly_rdq_lag_days = 1
+ibes_lag_months = 0               # statistics period date is the compilation date
+
+[governance]
+hlz_t_threshold = 3.0
+fdr_alpha = 0.10
+bootstrap_draws = 2000
+block_length_months = 6
+max_pairwise_corr = 0.5
+
+[costs]
+half_spread_bps_default = 10.0

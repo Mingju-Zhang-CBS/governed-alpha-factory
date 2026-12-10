@@ -1,0 +1,73 @@
+import numpy as np
+import pandas as pd
+import pytest
+
+from gaf import engine, factors, governance
+from gaf.config import Study
+from gaf.data.panel import build_panel
+from gaf.synthetic import make_inputs
+
+
+@pytest.fixture(scope="module")
+def inputs():
+    return make_inputs(n_firms=150, start="2000-01-31", end="2012-12-31", seed=1)
+
+
+def _signals(frames):
+    panel = build_panel(frames, Study.load()).sort_values(["permno", "date"]).reset_index(drop=True)
+    return panel, factors.compute(panel)
+
+
+def test_no_lookahead(inputs):
+    """Corrupting every input after a cutoff must not change any signal at or before it."""
+    cutoff = pd.Timestamp("2008-06-30")
+    base_panel, base = _signals(inputs)
+
+    rng = np.random.default_rng(0)
+    bad = {k: v.copy() for k, v in inputs.items()}
+    m = bad["crsp_msf"]
+    late = m["date"] > cutoff
+    for c in ["ret", "prc", "vol", "shrout"]:
+        m.loc[late, c] = m.loc[late, c].to_numpy()[rng.permutation(late.sum())]
+    f = bad["comp_funda"]
+    late_f = (f["datadate"] + pd.offsets.MonthEnd(6)) > cutoff        # visible after cutoff
+    for c in ["at", "ceq", "revt", "cogs", "ib", "oancf"]:
+        f.loc[late_f, c] = f.loc[late_f, c] * rng.uniform(0.1, 10, late_f.sum())
+    bad_panel, corrupted = _signals(bad)
+
+    keep_b = base_panel["date"] <= cutoff
+    keep_c = bad_panel["date"] <= cutoff
+    a = base[keep_b].set_index([base_panel.loc[keep_b, "permno"], base_panel.loc[keep_b, "date"]])
+    b = corrupted[keep_c].set_index([bad_panel.loc[keep_c, "permno"], bad_panel.loc[keep_c, "date"]])
+    pd.testing.assert_frame_equal(a.sort_index(), b.sort_index())
+
+
+def test_weights_are_neutral(inputs):
+    panel, sig = _signals(inputs)
+    u = panel["in_universe"] & sig["mom_12_1"].notna()
+    w = engine.neutral_weights(sig.loc[u, "mom_12_1"], panel.loc[u, "date"], panel.loc[u, "industry"])
+    by_date = w.groupby(panel.loc[u, "date"])
+    assert np.allclose(by_date.sum(), 0, atol=1e-10)
+    assert np.allclose(by_date.apply(lambda x: x.abs().sum()), 1)
+
+
+def test_romano_wolf_controls_nulls():
+    rng = np.random.default_rng(3)
+    nulls = pd.DataFrame(rng.normal(0, 0.02, (180, 20)))
+    real = pd.Series(rng.normal(0.008, 0.02, 180), name="real")
+    p = governance.romano_wolf(pd.concat([nulls, real], axis=1), draws=500)
+    assert p["real"] < 0.05
+    assert (p.drop("real") < 0.05).sum() <= 1
+
+
+def test_deflated_sharpe_falls_with_trials():
+    one = governance.deflated_sharpe(0.15, 180, 0, 3, n_trials=1, sr_var=0.003)
+    many = governance.deflated_sharpe(0.15, 180, 0, 3, n_trials=500, sr_var=0.003)
+    assert one > 0.95 > many
+
+
+def test_ledger_is_append_only(tmp_path):
+    led = governance.TrialLedger(tmp_path / "l.jsonl")
+    led.record("x", {"a": 1}, "research", {"ir": 0.5})
+    led.record("x", {"a": 2}, "research", {"ir": np.nan})
+    assert len(led.frame()) == 2
