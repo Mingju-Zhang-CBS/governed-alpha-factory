@@ -47,6 +47,11 @@ def _clean(name, df):
                        linkenddt=pd.to_datetime(df["linkenddt"], errors="coerce"))
     if name == "ibes_crsp_link":
         df = df[df["permno"].notna() & (df["score"] <= 2)].assign(permno=lambda x: x["permno"].astype(int))
+    if name == "optm_crsp_link":
+        df = df[df["permno"].notna() & (df["score"] <= 2)].assign(permno=lambda x: x["permno"].astype(int))
+    if name in ("optm_vsurf", "optm_hvol"):
+        df = df.assign(**{c: pd.to_numeric(df[c], errors="coerce")
+                          for c in ("impl_volatility", "volatility", "delta") if c in df.columns})
     if name == "ibes_statsum":
         df = df[(df["measure"] == "EPS") & (df["fpi"].astype(str) == "1")]
     return df

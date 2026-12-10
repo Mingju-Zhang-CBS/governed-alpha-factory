@@ -77,6 +77,40 @@ def _plot(monthly, verdict, path, label):
     plt.close(fig)
 
 
+def run_options(a):
+    """Extension 1 (docs/PREREGISTRATION_OPTIONS.md)."""
+    import json as _json
+    from gaf import extensions, stages
+    study = Study.load()
+    if a.demo:
+        from gaf.synthetic import make_inputs
+        frames, ff = make_inputs(options=True), None
+        out = a.output
+        eq = stages.factor_returns(frames, out / "equity_returns.pkl", study)
+        res = stages.window(eq, study, "research")
+        tab = pd.DataFrame({n: {**stages.stats(res[n]), "skew": res[n].skew(), "kurt": res[n].kurt() + 3} for n in res}).T
+        cfg = study["governance"]
+        ver = governance.verdict(tab, governance.romano_wolf(res.dropna(), cfg["bootstrap_draws"], cfg["block_length_months"]), len(tab), cfg)
+        members = stages.admit(res, ver, cfg["max_pairwise_corr"])["governed"]
+        gw = stages.weights(res, members, "ew")
+        opt = extensions.option_returns(frames, study, out / "option_returns.pkl")
+        ledger = governance.TrialLedger(out / "trial_ledger.jsonl")
+    else:
+        from gaf.data.load import load_ff, load_private
+        ff = load_ff(Path("data-public"))
+        out = Path("reports") / "options"
+        eq = pd.read_pickle(Path("local-runs/factor_returns.pkl"))
+        frozen = _json.loads(stages.FROZEN.read_text())
+        gw = pd.Series(frozen["governed"]["weights"])
+        opt = extensions.option_returns(load_private(a.data), study, Path("local-runs/option_returns.pkl"))
+        ledger = governance.TrialLedger(Path("local-runs/real-research/trial_ledger.jsonl"))
+    summary = extensions.run(eq, opt, study, ledger, ff, gw, out)
+    print(_json.dumps(summary, indent=2))
+    sig = pd.read_csv(out / "option_signals_by_period.csv")
+    print(sig.pivot(index="signal", columns="period", values="t_stat").round(2).to_string())
+    print(pd.read_csv(out / "combination.csv")[["period", "portfolio", "ir", "t_stat"]].round(2).to_string())
+
+
 def run_stage(stage: str, data: Path, out: Path):
     from gaf import stages
     from gaf.data.load import load_ff, load_private
@@ -108,7 +142,10 @@ def main(argv=None):
     ap.add_argument("--data", type=Path)
     ap.add_argument("--output", type=Path, default=Path("local-runs/latest"))
     ap.add_argument("--stage", choices=["research", "validation", "holdout"], default="research")
+    ap.add_argument("--extension", choices=["options"])
     a = ap.parse_args(argv)
+    if a.extension == "options":
+        return run_options(a)
     if a.data and a.stage != "research":
         return run_stage(a.stage, a.data, a.output)
     if a.demo:

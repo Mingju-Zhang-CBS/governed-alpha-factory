@@ -116,7 +116,47 @@ REGISTRY = [
     Factor("low_dispersion", "analyst", "Short-sale constraints plus disagreement overprice stocks.",
            "Diether, Malloy & Scherbina (2002)", ("stdev", "meanest", "numest"), low_dispersion),
 ]
-BY_NAME = {f.name: f for f in REGISTRY}
+
+
+def iv_skew(df):
+    return -(df["iv_p20"] - df["iv_c50"])
+
+
+def iv_spread(df):
+    return df["iv_c50"] - df["iv_p50"]
+
+
+def iv_minus_rv(df):
+    return df["iv_c50"] - df["rv30"]
+
+
+def d_iv_call_put(df):
+    return (df["iv_c50"] - _past(df, "iv_c50", 1)) - (df["iv_p50"] - _past(df, "iv_p50", 1))
+
+
+def _lagged(fn):
+    def f(df):
+        sig = fn(df)
+        prev = sig.groupby(df["permno"], sort=False).shift(1)
+        prev_date = df.groupby("permno", sort=False)["date"].shift(1)
+        return prev.where(prev_date == df["date"] - pd.offsets.MonthEnd(1))
+    return f
+
+
+OPTION_PRIMARY = [
+    Factor("iv_skew", "options", "Steep downside skew reflects informed pessimism.",
+           "Xing, Zhang & Zhao (2010)", ("iv_p20", "iv_c50"), iv_skew),
+    Factor("iv_spread", "options", "Put-call implied-vol spread reveals informed trading direction.",
+           "Cremers & Weinbaum (2010)", ("iv_c50", "iv_p50"), iv_spread),
+    Factor("iv_minus_rv", "options", "Realized-minus-implied volatility predicts returns negatively.",
+           "Bali & Hovakimian (2009)", ("iv_c50", "rv30"), iv_minus_rv),
+    Factor("d_iv_call_put", "options", "Call-IV rises predict highs, put-IV rises predict lows.",
+           "An, Ang, Bali & Cakici (2014)", ("iv_c50", "iv_p50"), d_iv_call_put),
+]
+OPTION_LAGGED = [Factor(f.name + "_lag1", "options-timing", "Timing robustness: signal lagged one month.",
+                        f.citation, f.needs, _lagged(f.fn)) for f in OPTION_PRIMARY]
+OPTION_REGISTRY = OPTION_PRIMARY + OPTION_LAGGED
+BY_NAME = {f.name: f for f in REGISTRY + OPTION_REGISTRY}
 
 
 def compute(df: pd.DataFrame, factors=REGISTRY) -> pd.DataFrame:

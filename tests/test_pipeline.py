@@ -87,3 +87,24 @@ def test_combination_weights_and_cap():
         w = stages.weights(r, ["a", "c"], m)
         assert (w >= 0).all()
         assert abs((r[["a", "c"]] @ w).std() * np.sqrt(12) - stages.TARGET_VOL) < 1e-9
+
+
+def test_option_signals_no_lookahead():
+    frames = make_inputs(n_firms=120, start="2000-01-31", end="2010-12-31", seed=2, options=True)
+    cutoff = pd.Timestamp("2006-06-30")
+
+    def sig(fr):
+        panel = build_panel(fr, Study.load()).sort_values(["permno", "date"]).reset_index(drop=True)
+        s = factors.compute(panel, factors.OPTION_REGISTRY)
+        keep = panel["date"] <= cutoff
+        return s[keep].set_index([panel.loc[keep, "permno"], panel.loc[keep, "date"]]).sort_index()
+
+    base = sig(frames)
+    bad = {k: v.copy() for k, v in frames.items()}
+    rng = np.random.default_rng(1)
+    for name, col in (("optm_vsurf", "impl_volatility"), ("optm_hvol", "volatility")):
+        late = bad[name]["date"] > cutoff
+        bad[name].loc[late, col] = rng.uniform(0.05, 3.0, late.sum())
+    assert set(base.columns) == {f.name for f in factors.OPTION_REGISTRY}
+    assert base["iv_spread"].notna().sum() > 1000
+    pd.testing.assert_frame_equal(base, sig(bad))

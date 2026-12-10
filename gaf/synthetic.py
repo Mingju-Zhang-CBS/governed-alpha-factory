@@ -10,7 +10,7 @@ import pandas as pd
 
 
 def make_inputs(n_firms: int = 600, start: str = "1997-01-31", end: str = "2024-12-31",
-                seed: int = 7) -> dict:
+                seed: int = 7, options: bool = False) -> dict:
     rng = np.random.default_rng(seed)
     dates = pd.date_range(start, end, freq="ME")
     t, n = len(dates), n_firms
@@ -54,4 +54,29 @@ def make_inputs(n_firms: int = 600, start: str = "1997-01-31", end: str = "2024-
     link = pd.DataFrame({"gvkey": [f"{i:06d}" for i in range(n)],
                          "permno": np.arange(10001, 10001 + n), "linktype": "LC", "linkprim": "P",
                          "linkdt": pd.Timestamp("1990-01-01"), "linkenddt": pd.NaT})
-    return {"crsp_msf": msf, "comp_funda": funda, "ccm_link": link}
+    out = {"crsp_msf": msf, "comp_funda": funda, "ccm_link": link}
+    if options:
+        out.update(_options(rng, dates, drift, n))
+    return out
+
+
+def _options(rng, dates, drift, n):
+    """Implied vols whose call-put spread partly reveals the persistent drift (informed trading);
+    skew and IV-RV are noise. Every value at t depends only on information at t."""
+    t = len(dates)
+    base = 0.35 + 0.1 * rng.random(n)
+    rv = base * np.exp(0.15 * rng.standard_normal((t, n)))
+    spread = 1.5 * drift + 0.01 * rng.standard_normal((t, n))
+    c50 = base + 0.03 * rng.standard_normal((t, n))
+    p50 = c50 - spread
+    p20 = c50 + 0.05 + 0.02 * rng.standard_normal((t, n))          # skew independent of the drift
+    secid = np.arange(500001, 500001 + n)
+    rows = []
+    for delta, iv in ((50, c50), (-50, p50), (-20, p20)):
+        rows.append(pd.DataFrame({"secid": np.tile(secid, t), "date": np.repeat(dates, n),
+                                  "delta": delta, "impl_volatility": iv.ravel()}))
+    vsurf = pd.concat(rows, ignore_index=True)
+    hvol = pd.DataFrame({"secid": np.tile(secid, t), "date": np.repeat(dates, n), "volatility": rv.ravel()})
+    link = pd.DataFrame({"secid": secid, "permno": np.arange(10001, 10001 + n),
+                         "sdate": pd.Timestamp("1990-01-01"), "edate": pd.NaT, "score": 1})
+    return {"optm_vsurf": vsurf, "optm_hvol": hvol, "optm_crsp_link": link}

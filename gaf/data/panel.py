@@ -86,6 +86,27 @@ def attach_ibes(df: pd.DataFrame, statsum: pd.DataFrame, link: pd.DataFrame) -> 
     return df.merge(s[["permno", "date", "meanest", "stdev", "numest"]], on=["permno", "date"], how="left")
 
 
+def attach_optionm(df: pd.DataFrame, vsurf: pd.DataFrame, hvol: pd.DataFrame | None,
+                   link: pd.DataFrame) -> pd.DataFrame:
+    """Month-end 30-day implied vols (call 50, put -50, put -20 delta) and 30-day realized vol."""
+    v = vsurf.copy()
+    v["date"] = _month_end(v["date"])
+    v["col"] = v["delta"].map({50: "iv_c50", -50: "iv_p50", -20: "iv_p20"})
+    v = v.dropna(subset=["col"]).pivot_table(index=["secid", "date"], columns="col",
+                                            values="impl_volatility", aggfunc="last").reset_index()
+    if hvol is not None and len(hvol):
+        h = hvol.assign(date=_month_end(hvol["date"])).rename(columns={"volatility": "rv30"})
+        v = v.merge(h[["secid", "date", "rv30"]].drop_duplicates(["secid", "date"]), on=["secid", "date"], how="left")
+    lk = link.copy()
+    lk["sdate"], lk["edate"] = pd.to_datetime(lk["sdate"]), pd.to_datetime(lk["edate"]).fillna(pd.Timestamp("2099-12-31"))
+    v = v.merge(lk[["secid", "permno", "sdate", "edate", "score"]], on="secid", how="inner")
+    v = v[(v["date"] >= v["sdate"]) & (v["date"] <= v["edate"])]
+    v = v.sort_values(["score", "secid"]).drop_duplicates(["permno", "date"], keep="first")
+    v["permno"] = v["permno"].astype("int64")
+    cols = [c for c in ["iv_c50", "iv_p50", "iv_p20", "rv30"] if c in v.columns]
+    return df.merge(v[["permno", "date", *cols]], on=["permno", "date"], how="left")
+
+
 def build_panel(frames: dict, study) -> pd.DataFrame:
     s = study["sample"]
     df = crsp_returns(frames["crsp_msf"], frames.get("crsp_msedelist"))
@@ -94,6 +115,8 @@ def build_panel(frames: dict, study) -> pd.DataFrame:
                               study["visibility"]["compustat_annual_lag_months"])
     if "ibes_statsum" in frames:
         df = attach_ibes(df, frames["ibes_statsum"], frames["ibes_crsp_link"])
+    if "optm_vsurf" in frames:
+        df = attach_optionm(df, frames["optm_vsurf"], frames.get("optm_hvol"), frames["optm_crsp_link"])
     df["in_universe"] = universe(df, s["min_price"], s["top_n_by_mktcap"])
     df["industry"] = (df["siccd"].fillna(9999) // 100).astype(int)
     return df

@@ -39,6 +39,10 @@ QUERIES = {
     "ibes_crsp_link": """
         select ticker, permno, sdate, edate, score from wrdsapps.ibcrsphist where score <= 2
     """,
+    # OptionMetrics extracts are pulled by gaf/data/pull_optionm.py (month-end rows, yearly tables).
+    "optm_vsurf": "optionm.vsurfdYYYY: secid, date, delta, impl_volatility; days = 30, delta in (50, -50, -20)",
+    "optm_hvol": "optionm.hvoldYYYY: secid, date, volatility; days = 30",
+    "optm_crsp_link": "wrdsapps_link_crsp_optionm.opcrsphist: secid, permno, sdate, edate, score",
     "ff_factors": f"""
         select date, mktrf, smb, hml, rmw, cma, umd, rf from ff.fivefactors_monthly
         where date between '{START}' and '{END}'
