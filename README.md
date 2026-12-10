@@ -34,6 +34,20 @@ reported as recorded.
 
 ![Combined portfolios by admission rule](reports/holdout/combined_portfolios.png)
 
+## Extension 1: option-implied signals
+
+[Pre-registered](docs/PREREGISTRATION_OPTIONS.md) before any OptionMetrics data was downloaded. Four
+published signals (IV skew, call-put IV spread, IV minus realized vol, change in call-put IV) are
+judged jointly with the 13 equity factors, so N = 17.
+
+- **Gross information is real:** the call-put IV spread has research gross t = 9.25 (43 bp a month).
+- **Net value is not:** turnover is 107–161% a month, and lagged one month the spread keeps 9 bp. The one
+  admitted signal fails the pre-specified timing check, turns negative in validation (t = −3.14), and
+  lowers the governed portfolio's IR (validation 1.01 → 0.39; reused holdout 0.44 → 0.34).
+- With 17 trials instead of 13, gross profitability's Deflated Sharpe slips from 0.960 to 0.949.
+
+Full analysis: **[reports/options/REPORT_OPTIONS.md](reports/options/REPORT_OPTIONS.md)**.
+
 ## Skills demonstrated
 
 | Capability | Inspectable evidence |
@@ -41,6 +55,7 @@ reported as recorded.
 | Point-in-time data engineering | Delisting returns, date-valid CCM and I/B/E/S links, reporting lags ([panel.py](gaf/data/panel.py), [wrds_sql](docs/wrds_sql)) |
 | Look-ahead protection | Corrupting every post-cutoff input leaves all earlier signals bit-identical ([tests](tests/test_pipeline.py)) |
 | Multiple-testing inference | Deflated Sharpe, Romano-Wolf block bootstrap, BY-FDR, HLZ ([governance.py](gaf/governance.py)) |
+| Cross-asset signals | OptionMetrics implied-volatility surface, timing robustness, incremental spanning ([extensions.py](gaf/extensions.py)) |
 | Factor evaluation | Industry neutralization, turnover-based costs, Newey-West spanning regressions ([engine.py](gaf/engine.py)) |
 | Portfolio construction | Correlation-capped admission, shrinkage mean-variance, volatility targeting ([stages.py](gaf/stages.py)) |
 | Research protocol | Pre-registration, tagged freeze, hash-checked holdout gate, trial ledger ([reports](reports)) |
@@ -74,6 +89,8 @@ python -m gaf --data private-data                    # research stage and trial 
 python -m gaf --data private-data --stage validation # writes reports/frozen_selection.json
 python -m gaf --data private-data --stage holdout    # refuses unless the freeze matches the tag
 python -m gaf.report                                 # figure and post-hoc diagnostics
+python -m gaf.data.pull_optionm --user YOU           # month-end OptionMetrics extracts (your WRDS login)
+python -m gaf --data private-data --extension options
 ```
 
 ## Repository layout

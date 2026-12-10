@@ -70,8 +70,14 @@ Post-hoc diagnostics (not pre-registered, [posthoc_diagnostics.json](holdout/pos
 5. **Unselected factors can do well later.** Analyst revision had research t = 0.28 and
    holdout t = 3.05. Re-selecting it now would use the holdout and is not done.
 
+## Extension 1: option-implied signals
+
+See [options/REPORT_OPTIONS.md](options/REPORT_OPTIONS.md). Option signals carry strong gross
+information that does not survive monthly turnover and costs; none adds net value to the governed
+portfolio.
+
 ## Limitations
 
 Monthly frequency and a fixed 10 bp cost; one U.S. universe; literature factors only (no generated
-candidates yet); CRSP legacy annual file ends in 2024; the holdout is short. These define the next
+candidates yet); option signals evaluated only at monthly frequency; CRSP legacy annual file ends in 2024; the holdout is short. These define the next
 stages rather than qualifying the reported numbers.
