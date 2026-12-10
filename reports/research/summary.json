@@ -1,0 +1,10 @@
+{
+  "label": "licensed-aggregate",
+  "trials_recorded": 13,
+  "factors_evaluated": 13,
+  "naive_pass": 2,
+  "hlz_pass": 1,
+  "by_fdr_pass": 1,
+  "rw_pass": 1,
+  "dsr_pass": 1
+}
