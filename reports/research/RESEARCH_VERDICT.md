@@ -1,3 +1,7 @@
+> **Superseded numbers:** this table is the original release, computed with double-counted costs. Corrected
+> research statistics are in [erratum_research_n13.csv](../costs/erratum_research_n13.csv) and
+> [REPORT.md](../REPORT.md). The governed admission (gross profitability only) is unchanged.
+
 # Research-period verdict (2000-02 to 2015-12, licensed-aggregate)
 
 Net of 10 bp half-spread costs; industry-neutral rank-weighted long-short; 13 trials recorded.

@@ -79,10 +79,13 @@ These rules are fixed in [PREREGISTRATION.md](PREREGISTRATION.md) and [HOLDOUT.m
 
 ## Worked example
 
-A factor with research IR 0.90 over 191 months has a monthly Sharpe of 0.26 and t ≈ 3.6. With
-13 recorded trials and null SR variance 1/191, the expected maximum SR across 13 null trials is
-about 0.14 per month. The Deflated Sharpe compares 0.26 with 0.14, adjusted for skewness and
-kurtosis, and gives 0.96. The same IR after 500 trials would fall below 0.95. A factor's
-significance depends on how many factors were tried before it.
+Gross profitability's corrected research IR is 0.94 over 191 months: a monthly Sharpe of 0.27 and
+t = 3.73. With 13 recorded trials and null SR variance 1/191, the expected maximum monthly SR across
+13 null trials is 0.12. Under normal returns, the Deflated Sharpe of 0.27 against 0.12 is 0.977.
+With the factor's own skewness and kurtosis it is 0.970, the reported value.
+
+The same backtest crosses below 0.95 at about 30 trials. It gives 0.88 after 100 trials and 0.75
+after 500, when the expected maximum null SR is 0.22. A factor's significance depends on how many
+factors were tried before it.
 
 [Results](../reports/REPORT.md) · [Provenance](PROVENANCE.md) · [Discussion](DISCUSSION.md)
