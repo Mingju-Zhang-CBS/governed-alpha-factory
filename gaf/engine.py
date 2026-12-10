@@ -12,8 +12,14 @@ def neutral_weights(signal: pd.Series, date: pd.Series, industry: pd.Series) -> 
     return (frame["r"] / gross.replace(0, np.nan)).reindex(signal.index)
 
 
-def evaluate(panel: pd.DataFrame, signal: pd.Series, half_spread_bps: float = 10.0) -> pd.DataFrame:
-    """Monthly long-short returns (gross and net), turnover and rank IC for one signal."""
+def evaluate(panel: pd.DataFrame, signal: pd.Series, half_spread_bps: float = 10.0,
+             cost_col: str | None = None) -> pd.DataFrame:
+    """Monthly long-short returns (gross and net), turnover and rank IC for one signal.
+
+    Turnover is two-sided, sum |w_t - w_{t-1}| over both legs, so every traded dollar appears once
+    and pays one half-spread: cost_t = sum_i |dw_i| * half_spread_i. With `cost_col` the half-spread
+    is stock-specific (a decimal fraction, from the panel); otherwise it is flat.
+    """
     u = panel["in_universe"] & signal.notna() & panel["fwd_ret"].notna()
     p = panel.loc[u, ["permno", "date", "industry", "fwd_ret"]].copy()
     p["w"] = neutral_weights(signal[u], p["date"], p["industry"])
@@ -21,9 +27,16 @@ def evaluate(panel: pd.DataFrame, signal: pd.Series, half_spread_bps: float = 10
     gross = (p["w"] * p["fwd_ret"]).groupby(p["date"]).sum()
 
     wide = p.pivot_table(index="date", columns="permno", values="w", fill_value=0.0)
-    turnover = wide.diff().abs().sum(axis=1)
-    turnover.iloc[0] = wide.iloc[0].abs().sum()
-    cost = turnover * 2 * half_spread_bps * 1e-4
+    trades = wide.diff().abs()
+    trades.iloc[0] = wide.iloc[0].abs()
+    turnover = trades.sum(axis=1)
+    if cost_col is None:
+        cost = turnover * half_spread_bps * 1e-4
+    else:
+        hs = panel.pivot_table(index="date", columns="permno", values=cost_col)
+        hs = hs.reindex(index=wide.index, columns=wide.columns)
+        hs = hs.T.fillna(hs.median(axis=1)).T                 # exiting/unmatched names: date median
+        cost = (trades * hs).sum(axis=1)
 
     ic = p.assign(s=signal[u]).groupby("date").apply(
         lambda x: x["s"].rank().corr(x["fwd_ret"].rank()), include_groups=False)

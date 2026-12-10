@@ -19,34 +19,41 @@ before validation. The holdout was opened once, after a [git-tagged freeze](docs
 
 ## Read the recorded result first
 
-| Stage | Window | Outcome |
+> **Erratum (2026-12-09):** the first release double-counted flat transaction costs. All numbers here
+> use corrected costs; the [cost report](reports/costs/REPORT_COSTS.md) lists every change. The frozen
+> selection and holdout tag are unchanged, and no conclusion reverses.
+
+| Stage | Window | Outcome (net of 10 bp half-spread) |
 |---|---|---|
-| Research | 2000–2015 | 13 trials, 2 single-test passes, **1 survivor of every correction**: gross profitability, t = 3.58, FF5+UMD alpha t = 4.15 |
-| Validation | 2016–2020 | Governed set leads: IR 1.01 vs 0.62 naive and 0.29 kitchen sink. The rejected factor (asset growth) reverses sign |
-| Holdout | 2021–2024, 48 months | Governed 0.44, naive 0.69, kitchen sink 0.66. **Primary hypothesis not supported** |
+| Research | 2000–2015 | 13 trials, 4 single-test passes, **1 survivor of every correction**: gross profitability, t = 3.73, FF5+UMD alpha t = 4.45 |
+| Validation | 2016–2020 | Governed set leads: IR 1.04 vs 0.68 naive and 0.45 kitchen sink. The rejected asset-growth factor turns negative (t = −1.49) |
+| Holdout | 2021–2024, 48 months | Governed 0.48, naive 0.75, kitchen sink 0.80. **Primary hypothesis not supported** |
 
 **Research judgment:** the multiple-testing layer did its narrow job: it rejected the factor that
 later reversed and kept the one that stayed positive. Its benefit for a combined portfolio is
-not demonstrated. The paired holdout differences have |t| < 0.7, and an IR of about 1.0 would
-be needed for t = 2 over 48 months. The surviving factor's holdout alpha against FF5+UMD is ≈ 0,
-consistent with its premium being absorbed by the profitability factor. These results are
-reported as recorded.
+not demonstrated. The paired holdout differences have |t| < 0.8, and an IR of about 1.0 would be
+needed for t = 2 over 48 months. The surviving factor's holdout alpha against FF5+UMD is ≈ 0
+(t = 0.18), consistent with its premium being absorbed by the profitability factor.
 
 ![Combined portfolios by admission rule](reports/holdout/combined_portfolios.png)
 
 ## Extension 1: option-implied signals
 
-[Pre-registered](docs/PREREGISTRATION_OPTIONS.md) before any OptionMetrics data was downloaded. Four
-published signals (IV skew, call-put IV spread, IV minus realized vol, change in call-put IV) are
-judged jointly with the 13 equity factors, so N = 17.
+[Pre-registered](docs/PREREGISTRATION_OPTIONS.md) before any OptionMetrics data was downloaded and judged
+jointly with the equity factors (N = 17). The call-put IV spread (net research t = 6.60) and IV skew
+(t = 4.23) pass every correction. Both fail the pre-specified one-month-lag timing check and are
+unstable out of sample: adding them moves IR from 1.04 to 0.70 in validation and from 0.48 to 0.82
+in the reused holdout. The information is short-lived, so the next test is a faster rebalance.
+[Options report](reports/options/REPORT_OPTIONS.md)
 
-- **Gross information is real:** the call-put IV spread has research gross t = 9.25 (43 bp a month).
-- **Net value is not:** turnover is 107–161% a month, and lagged one month the spread keeps 9 bp. The one
-  admitted signal fails the pre-specified timing check, turns negative in validation (t = −3.14), and
-  lowers the governed portfolio's IR (validation 1.01 → 0.39; reused holdout 0.44 → 0.34).
-- With 17 trials instead of 13, gross profitability's Deflated Sharpe slips from 0.960 to 0.949.
+## Extension 2: measured transaction costs
 
-Full analysis: **[reports/options/REPORT_OPTIONS.md](reports/options/REPORT_OPTIONS.md)**.
+[Pre-registered](docs/PREREGISTRATION_COSTS.md) stock-level half-spreads from WRDS Intraday Indicators
+(94% of universe stock-months measured from 2003) replace the flat 10 bp. Slow factors barely move,
+and short-term reversal loses most of its net return (IR 0.36 → 0.09). Option signals trade
+large, liquid names and get cheaper. Under measured costs, gross profitability's Deflated Sharpe
+drops to 0.943, so admission at the margin depends on the cost model. Building this extension
+exposed the cost double-count corrected above. [Cost report and erratum](reports/costs/REPORT_COSTS.md)
 
 ## Skills demonstrated
 
@@ -56,6 +63,7 @@ Full analysis: **[reports/options/REPORT_OPTIONS.md](reports/options/REPORT_OPTI
 | Look-ahead protection | Corrupting every post-cutoff input leaves all earlier signals bit-identical ([tests](tests/test_pipeline.py)) |
 | Multiple-testing inference | Deflated Sharpe, Romano-Wolf block bootstrap, BY-FDR, HLZ ([governance.py](gaf/governance.py)) |
 | Cross-asset signals | OptionMetrics implied-volatility surface, timing robustness, incremental spanning ([extensions.py](gaf/extensions.py)) |
+| Transaction costs | Stock-level effective spreads, imputation model, break-even costs ([costs.py](gaf/costs.py), [cost_study.py](gaf/cost_study.py)) |
 | Factor evaluation | Industry neutralization, turnover-based costs, Newey-West spanning regressions ([engine.py](gaf/engine.py)) |
 | Portfolio construction | Correlation-capped admission, shrinkage mean-variance, volatility targeting ([stages.py](gaf/stages.py)) |
 | Research protocol | Pre-registration, tagged freeze, hash-checked holdout gate, trial ledger ([reports](reports)) |
@@ -91,6 +99,8 @@ python -m gaf --data private-data --stage holdout    # refuses unless the freeze
 python -m gaf.report                                 # figure and post-hoc diagnostics
 python -m gaf.data.pull_optionm --user YOU           # month-end OptionMetrics extracts (your WRDS login)
 python -m gaf --data private-data --extension options
+python -m gaf.data.pull_costs --user YOU             # monthly effective spreads (your WRDS login)
+python -m gaf.cost_study --data private-data
 ```
 
 ## Repository layout

@@ -1,0 +1,14 @@
+,t_v1,t_corrected,rw_p,by,dsr
+gross_profitability,3.5795,3.7336,0.0020,True,0.9702
+asset_growth,2.5259,2.8105,0.0330,True,0.8853
+net_issuance,1.9553,2.1840,0.1185,False,0.6847
+low_turnover,1.9013,1.9990,0.1630,False,0.6105
+book_to_market,1.7679,1.9544,0.1720,False,0.5942
+reversal_1m,0.2324,1.4485,0.3365,False,0.3951
+analyst_revision,0.2810,1.2730,0.4185,False,0.3455
+low_volatility,0.8654,0.9467,0.5400,False,0.2322
+illiquidity,0.6745,0.8183,0.6010,False,0.1841
+low_dispersion,0.3647,0.8174,0.6010,False,0.1934
+size,0.5295,0.7158,0.6010,False,0.1553
+mom_12_1,0.3555,0.6887,0.6010,False,0.1582
+accruals,-0.6623,-0.1838,0.6010,False,0.0299

@@ -1,0 +1,5 @@
+period,portfolio,months,ann_ret,ann_vol,ir,t_stat,max_dd,ff6_alpha_ann,ff6_alpha_t
+validation,governed (frozen),60,0.0940,0.0932,1.0087,2.2555,-0.0770,0.0974,2.1856
+validation,governed + options,60,0.0324,0.0838,0.3867,0.8646,-0.1305,0.0514,1.3477
+reused holdout,governed (frozen),48,0.0426,0.0966,0.4407,0.8814,-0.1651,0.0043,0.0999
+reused holdout,governed + options,48,0.0297,0.0877,0.3391,0.6782,-0.1666,-0.0183,-0.6343

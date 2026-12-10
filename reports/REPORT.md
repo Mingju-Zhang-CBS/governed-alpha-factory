@@ -1,5 +1,10 @@
 # Governed Alpha Factory: results
 
+> **Erratum (2026-12-09):** sections 1–3 below are the original release, computed with flat costs that
+> were double-counted (an effective 20 bp per traded dollar). Corrected numbers and the full change list
+> are in [costs/REPORT_COSTS.md](costs/REPORT_COSTS.md); the README uses corrected numbers. The frozen
+> selection, holdout tag and every qualitative conclusion are unchanged. The figure uses corrected costs.
+
 Evidence label: **licensed-aggregate** (portfolio-level statistics computed from CRSP, Compustat
 and I/B/E/S via WRDS; no security-level data is published). Benchmarks: Fama-French 5 factors and
 momentum from the public Ken French data library.
@@ -70,11 +75,11 @@ Post-hoc diagnostics (not pre-registered, [posthoc_diagnostics.json](holdout/pos
 5. **Unselected factors can do well later.** Analyst revision had research t = 0.28 and
    holdout t = 3.05. Re-selecting it now would use the holdout and is not done.
 
-## Extension 1: option-implied signals
+## Extensions
 
-See [options/REPORT_OPTIONS.md](options/REPORT_OPTIONS.md). Option signals carry strong gross
-information that does not survive monthly turnover and costs; none adds net value to the governed
-portfolio.
+- [Option-implied signals](options/REPORT_OPTIONS.md): strong research signals that fail a pre-specified
+  timing check and are unstable out of sample.
+- [Measured transaction costs and erratum](costs/REPORT_COSTS.md).
 
 ## Limitations
 

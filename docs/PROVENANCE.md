@@ -32,3 +32,10 @@ The git history is the audit trail: research stage → pre-registration → vali
 (tag `holdout-freeze`) → holdout. On 2026-12-09, commit metadata (message trailer and author email)
 was rewritten. File contents and commit timestamps are unchanged, and the tag message records the
 original freeze commit.
+
+## Errata
+
+2026-12-09: flat transaction costs in the first release were double-counted (two half-spreads per
+traded dollar). Found while building the measured-cost extension, fixed in `gaf/engine.py` with a
+regression test, and documented in [reports/costs/REPORT_COSTS.md](../reports/costs/REPORT_COSTS.md).
+Superseded option results are kept in `reports/options_v1_superseded/`.

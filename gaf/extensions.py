@@ -39,7 +39,7 @@ def run(equity: pd.DataFrame, options: pd.DataFrame, study: Study, ledger: gover
     single = {}
     for n in options:
         s = stages.stats(res_opt[n], ff) | {"skew": res_opt[n].skew(), "kurt": res_opt[n].kurt() + 3}
-        ledger.record(n, {"neutral": "industry", "extension": "options"}, "research", s)
+        ledger.record(n, {"neutral": "industry", "extension": "options", "cost_accounting": "corrected-v2"}, "research", s)
         single[n] = s
     joint = pd.concat([res_eq, res_opt[PRIMARY]], axis=1)
     table = pd.DataFrame({n: {**stages.stats(joint[n]), "skew": joint[n].skew(), "kurt": joint[n].kurt() + 3}

@@ -3,14 +3,14 @@
     {
       "comparison": "governed - naive",
       "months": 48,
-      "ann_diff": -0.01998790718248055,
-      "t_stat": -0.6725394651903769
+      "ann_diff": -0.02196359548710088,
+      "t_stat": -0.7407783574847371
     },
     {
       "comparison": "governed - kitchen_sink",
       "months": 48,
-      "ann_diff": -0.02115845926439925,
-      "t_stat": -0.5332642479141532
+      "ann_diff": -0.0302845218378777,
+      "t_stat": -0.7641065111377254
     }
   ],
   "holdout_months": 48,

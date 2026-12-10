@@ -108,3 +108,21 @@ def test_option_signals_no_lookahead():
     assert set(base.columns) == {f.name for f in factors.OPTION_REGISTRY}
     assert base["iv_spread"].notna().sum() > 1000
     pd.testing.assert_frame_equal(base, sig(bad))
+
+
+def test_cost_charges_each_traded_dollar_one_half_spread():
+    dates = pd.to_datetime(["2001-01-31", "2001-02-28", "2001-03-31"])
+    rows = []
+    for d, sig in zip(dates, ([1, 2, 3, 4], [4, 3, 2, 1], [4, 3, 2, 1])):   # full flip, then hold
+        for i, s_ in enumerate(sig):
+            rows.append({"permno": i, "date": d, "industry": 1, "fwd_ret": 0.0, "in_universe": True,
+                         "sig": float(s_), "hs": 0.001 * (i + 1)})
+    panel = pd.DataFrame(rows)
+    flat = engine.evaluate(panel, panel["sig"], half_spread_bps=10)
+    per = engine.evaluate(panel, panel["sig"], cost_col="hs")
+    # month 2 flips a unit-gross book: sum |dw| = 2 (both legs), cost = 2 * 10 bp, not 4 * 10 bp
+    assert np.isclose(flat["turnover"].iloc[1], 2.0)
+    assert np.isclose(-flat["net"].iloc[1], 2.0 * 0.001)
+    assert np.isclose(flat["net"].iloc[2], 0.0)
+    w = np.array([-0.375, -0.125, 0.125, 0.375]) * (1 / 1.0)
+    assert np.isclose(-per["net"].iloc[1], (2 * np.abs(w) * np.array([1, 2, 3, 4]) * 0.001).sum())

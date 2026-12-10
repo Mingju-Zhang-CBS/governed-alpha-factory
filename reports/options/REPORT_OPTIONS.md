@@ -1,83 +1,72 @@
-# Extension 1: option-implied signals
+# Extension 1: option-implied signals (v2, corrected costs)
 
 Evidence label: **licensed-aggregate** (OptionMetrics, CRSP via WRDS). Rules:
 [PREREGISTRATION_OPTIONS.md](../../docs/PREREGISTRATION_OPTIONS.md), committed before any option data
-was downloaded. Universe: the top-3,000 stocks with option data, about 2,000 names a month in
-research and 2,400 in the holdout. Construction and 10 bp costs are identical to the equity study.
+was downloaded. v1 of this report used double-counted costs ([erratum](../costs/REPORT_COSTS.md)) and is
+kept in [options_v1_superseded](../options_v1_superseded). Universe: top-3,000 stocks with option data,
+about 2,000 names a month in research and 2,400 in the holdout. Costs: flat 10 bp half-spread, with
+measured costs in the cost report.
 
 ## Result in one paragraph
 
-Option prices carry real information about next-month stock returns. All four signals have
-positive gross predictability in 2000–2015, the strongest being the call-put implied-volatility
-spread (gross t = 9.25, 43 bp a month, rank IC 0.033). That information is short-lived and expensive
-to trade. Lagged one month, the spread's gross return falls to 9 bp. Monthly turnover is 107–161%,
-so costs remove most of the edge. After 2015 even the gross effect weakens. Under the pre-registered
-rules, one signal is admitted, `iv_spread`, but it fails the pre-specified timing check and
-subtracts value out of sample. **Option-implied signals do not add net value to the governed
-equity portfolio at monthly frequency.**
+Option prices carry strong information about next-month stock returns. The call-put
+implied-volatility spread earns net research IR 1.65 (t = 6.60), and implied-volatility skew earns
+IR 1.06 (t = 4.23). Both pass every multiple-testing correction with N = 17. Both fail the
+pre-specified timing check: lagged by one month they are flat (t = −1.05 and 0.11), so the
+information is used up within a month. Out of sample they are unstable. The spread is negative in
+validation (t = −1.09) and modestly positive in the reused holdout (t = 1.18). Adding both to the
+governed portfolio lowers validation IR (1.04 → 0.70) and raises reused-holdout IR (0.48 → 0.82).
+Neither change is statistically meaningful. **At monthly frequency these signals are not a robust
+addition. The evidence points to a faster rebalance, not to discarding them.**
 
-## 1. Research admission (N = 17 joint trials)
+## 1. Research admission (N = 17 joint trials, net of 10 bp)
 
-| Signal | Net IR | Net t | HLZ | BY-FDR | Romano-Wolf p | DSR (N=17) | DSR (N=21) |
-|---|---:|---:|:-:|:-:|---:|---:|---:|
-| iv_spread (Cremers-Weinbaum) | 0.99 | 3.94 | ✓ | ✓ | 0.002 | 0.996 | 0.994 |
-| iv_skew (Xing-Zhang-Zhao) | 0.51 | 2.02 | | | 0.214 | 0.587 | 0.545 |
-| iv_minus_rv (Bali-Hovakimian) | −0.22 | −0.86 | | | 0.981 | 0.004 | 0.003 |
-| d_iv_call_put (An-Ang-Bali-Cakici) | −0.37 | −1.47 | | | 0.981 | 0.001 | 0.001 |
+| Signal | Net IR | Net t | Romano-Wolf p | BY-FDR | DSR (N=17) | DSR (N=21) |
+|---|---:|---:|---:|:-:|---:|---:|
+| iv_spread (Cremers-Weinbaum) | 1.65 | 6.60 | 0.000 | ✓ | 1.000 | 1.000 |
+| iv_skew (Xing-Zhang-Zhao) | 1.06 | 4.23 | 0.000 | ✓ | 0.999 | 0.998 |
+| d_iv_call_put (An-Ang-Bali-Cakici) | 0.55 | 2.20 | 0.136 | | 0.661 | 0.621 |
+| iv_minus_rv (Bali-Hovakimian) | 0.24 | 0.97 | 0.584 | | 0.202 | 0.177 |
 
-**Side effect on the equity study.** With 17 trials instead of 13, gross profitability's Deflated
-Sharpe falls from 0.960 to 0.949, just below the 0.95 admission line. The frozen equity selection
-is not changed. The drop is recorded because it shows that significance depends on how many other
-ideas have been tried.
+Gross profitability's DSR with N = 17 is 0.962 (0.970 with N = 13).
 
-## 2. Timing check (pre-specified) and gross diagnostics (post-hoc)
+## 2. Timing check (pre-specified)
 
-| Signal | Research gross t | Gross t, lagged 1 month | Net t, lagged 1 month | Turnover / month |
+| Signal | Research net t | Lagged 1 month, research net t | Validation net t | Reused-holdout net t |
 |---|---:|---:|---:|---:|
-| iv_spread | 9.25 | 2.69 | −4.78 | 123% |
-| iv_skew | 6.43 | 3.02 | −2.80 | 107% |
-| iv_minus_rv | 2.81 | 1.13 | −2.79 | 124% |
-| d_iv_call_put | 5.87 | −0.76 | −10.21 | 161% |
+| iv_spread | 6.60 | −1.05 | −1.09 | 1.18 |
+| iv_skew | 4.23 | 0.11 | 0.42 | 0.14 |
+| d_iv_call_put | 2.20 | −5.50 | −1.57 | −1.78 |
+| iv_minus_rv | 0.97 | −0.83 | −2.39 | 0.27 |
 
-By the pre-registered net criterion, `iv_spread` fails the timing check: its lagged net t-statistic is
-−4.78. The post-hoc gross columns show the mechanism. Most of the predictability is used up
-within a month, which fits informed option trading that prices catch up with quickly. Some of it may
-also come from the 15-minute gap between option and stock closes. The lagged signal keeps some
-gross information, but not enough to pay for turnover.
+Both admitted signals lose their effect when lagged one month, so by the pre-registered rule they
+are reported as **timing-sensitive**. The predictability is short-lived. Two explanations fit and
+are not separated here: fast incorporation of informed option trading, and nonsynchronous
+option/stock closes (Battalio & Schultz 2006).
 
-## 3. Out of sample
+## 3. Incremental value and combination
 
-| Signal | Validation net t | Reused-holdout net t | Incremental alpha t (validation) | Incremental alpha t (reused holdout) |
-|---|---:|---:|---:|---:|
-| iv_spread | −3.14 | −0.23 | −2.24 | −1.50 |
-| iv_skew | −1.00 | −0.75 | −3.63 | 1.36 |
-| iv_minus_rv | −3.99 | −0.66 | −4.60 | 0.47 |
-| d_iv_call_put | −5.07 | −4.73 | −6.15 | −6.42 |
+Incremental alpha t-statistics, controlling for FF5 + UMD and the frozen governed portfolio:
 
-Incremental alpha controls for FF5 + UMD and the frozen governed equity portfolio (Newey-West).
+| Signal | Research | Validation | Reused holdout |
+|---|---:|---:|---:|
+| iv_spread | 4.83 | 0.40 | 0.43 |
+| iv_skew | 4.02 | −1.43 | 3.90 |
 
-| Portfolio | Validation IR | Reused-holdout IR |
+| Portfolio (IR) | Validation | Reused holdout |
 |---|---:|---:|
-| Governed equity (frozen) | 1.01 | 0.44 |
-| Governed equity + iv_spread, equal weight | 0.39 | 0.34 |
-
-The 2021–2024 window had already been opened for the equity study. For these signals it is a first
-evaluation, and it is labelled as a reused holdout.
+| Governed equity (frozen) | 1.04 | 0.48 |
+| Governed + iv_skew + iv_spread, equal weight | 0.70 | 0.82 |
 
 ## What this extension shows
 
-1. A strong, literature-backed gross signal (t = 9) can be worth nothing net once turnover and
-   information decay are measured. Gross IC is not the decision metric.
-2. A pre-specified timing variant separated signal content from implementation. Without it,
-   `iv_spread` would have looked like a clear win (research net t = 3.9, every correction passed).
-3. Trial counts accumulate across the whole research program, not within one script.
-
-## Natural next step
-
-The information decays within the month. A weekly rebalance with spread-based costs is the
-appropriate test, and needs daily OptionMetrics and CRSP data. It would be a new pre-registered
-study with its own untouched holdout, not a re-tuning of this one.
+1. Passing every multiple-testing correction is necessary, not sufficient. A pre-specified timing
+   variant flagged both admitted signals before out-of-sample data was examined.
+2. Cost accounting can reverse a conclusion. v1 attributed the failure to costs; with costs
+   counted correctly, the failure comes from decay and instability. The erratum and both versions
+   are kept.
+3. The natural next study is a weekly rebalance on daily OptionMetrics and CRSP data, with
+   measured costs and its own untouched holdout.
 
 Files: [research_joint_verdict.csv](research_joint_verdict.csv) ·
-[option_signals_by_period.csv](option_signals_by_period.csv) ·
-[gross_net_turnover.csv](gross_net_turnover.csv) · [combination.csv](combination.csv)
+[option_signals_by_period.csv](option_signals_by_period.csv) · [combination.csv](combination.csv)

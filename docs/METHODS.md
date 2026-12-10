@@ -45,7 +45,9 @@ Each factor is signed by its published hypothesis. No sign is fitted to data.
 
 At each date, the signal is cross-sectionally ranked to [−0.5, 0.5], demeaned within 2-digit SIC
 industry, and scaled to unit gross exposure. The monthly return is Σ wᵢ · rᵢ,t+1. Turnover is
-Σ |wᵢ,t − wᵢ,t−1| (weight drift ignored). Net return deducts turnover × 2 × 10 bp. Rank IC is the
+Σ |wᵢ,t − wᵢ,t−1| over both legs (weight drift ignored). Each traded dollar pays one half-spread:
+cost = Σ |Δwᵢ| × half-spreadᵢ, flat 10 bp or the stock's measured spread ([costs](../reports/costs/REPORT_COSTS.md)).
+The first release charged twice this amount; see the erratum. Rank IC is the
 Spearman correlation between the signal and the next-month return.
 
 ## Statistics
