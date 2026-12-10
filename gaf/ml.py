@@ -51,12 +51,12 @@ GRID = {"ridge": [ridge(a) for a in (1, 10, 100, 1000)],
 
 
 def walk_forward(X: pd.DataFrame, y: pd.Series, dates: pd.Series, spec: Spec,
-                 last_year: int) -> tuple[pd.Series, pd.DataFrame]:
+                 last_year: int, first_year: int = FIRST_YEAR) -> tuple[pd.Series, pd.DataFrame]:
     """Annual refits; year-Y predictions use formation dates <= November of Y-1."""
     rows = X.notna().all(axis=1)
     pred = pd.Series(np.nan, index=X.index)
     importance = {}
-    for year in range(FIRST_YEAR, last_year + 1):
+    for year in range(first_year, last_year + 1):
         target_rows = rows & (dates.dt.year == year)
         if not target_rows.any():
             continue

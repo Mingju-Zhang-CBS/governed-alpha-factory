@@ -155,3 +155,23 @@ def test_rank_features_neutral_fill_and_universe():
     X = ml.rank_features(panel, sig)
     assert X["a"].tolist()[:3] == [0.0, 0.0, 0.5] and np.isnan(X["a"].iloc[3])
     assert ml.rank_target(panel).notna().sum() == 3
+
+
+def test_ciz_mapping_chosen_on_2024():
+    """CIZ rows map to the legacy layout; unit scale and filter variant are learned from 2024 only."""
+    from gaf.fresh2025 import map_ciz
+    dates = pd.to_datetime(["2024-06-28", "2024-07-31", "2025-01-31"])
+    legacy = pd.DataFrame({"permno": [1, 1], "date": dates[:2], "ret": [0.01, 0.02], "prc": [10.0, 11.0],
+                           "shrout": [5.0, 5.0], "vol": [3.0, 3.0], "dlret": [np.nan, np.nan]})
+    ciz = pd.DataFrame({"permno": [1, 1, 1, 2], "date": [dates[0], dates[1], dates[2], dates[0]],
+                        "ret": [0.01, 0.02, 0.03, 0.0], "retx": 0.0, "prc": [10.0, 11.0, 12.0, 5.0],
+                        "shrout": 5000.0, "vol": 300.0, "cfacshr": 1.0, "siccd": 2834, "primaryexch": "Q",
+                        "sharetype": "NS", "securitytype": "EQTY", "securitysubtype": "COM", "usincflg": "Y",
+                        "issuertype": ["CORP", "CORP", "CORP", "CORP"], "conditionaltype": ["RW", "RW", "RW", "NW"],
+                        "tradingstatusflg": "A"})
+    out, info = map_ciz(ciz, legacy)
+    assert info["chosen_variant"] == "common+RW"            # drops permno 2, which legacy does not have
+    assert info["unit_scale_from_2024"] == {"shrout": 0.001, "vol": 0.01}
+    row = out[out["date"] == pd.Timestamp("2025-01-31")].iloc[0]
+    assert row["exchcd"] == 3 and row["shrout"] == 5.0 and row["ret"] == 0.03 and np.isnan(row["dlret"])
+
