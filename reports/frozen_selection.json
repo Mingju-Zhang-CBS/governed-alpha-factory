@@ -1,0 +1,41 @@
+{
+  "governed": {
+    "members": [
+      "gross_profitability"
+    ],
+    "method": "ew",
+    "weights": {
+      "gross_profitability": 2.4634472203994267
+    }
+  },
+  "kitchen_sink": {
+    "members": [
+      "gross_profitability",
+      "asset_growth",
+      "book_to_market",
+      "illiquidity",
+      "analyst_revision",
+      "reversal_1m"
+    ],
+    "method": "mvo_lw",
+    "weights": {
+      "analyst_revision": 0.23882859737716336,
+      "asset_growth": 1.1370048960907186,
+      "book_to_market": 0.4055729110263939,
+      "gross_profitability": 1.7483785501540376,
+      "illiquidity": 0.6347175285621253,
+      "reversal_1m": 0.25653755996370486
+    }
+  },
+  "naive": {
+    "members": [
+      "gross_profitability",
+      "asset_growth"
+    ],
+    "method": "mvo_lw",
+    "weights": {
+      "asset_growth": 1.3561830181697574,
+      "gross_profitability": 1.8146533174085713
+    }
+  }
+}

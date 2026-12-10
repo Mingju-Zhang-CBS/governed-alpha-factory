@@ -71,3 +71,19 @@ def test_ledger_is_append_only(tmp_path):
     led.record("x", {"a": 1}, "research", {"ir": 0.5})
     led.record("x", {"a": 2}, "research", {"ir": np.nan})
     assert len(led.frame()) == 2
+
+
+def test_combination_weights_and_cap():
+    from gaf import stages
+    rng = np.random.default_rng(5)
+    base = rng.normal(0.005, 0.02, 200)
+    r = pd.DataFrame({"a": base, "b": base + rng.normal(0, 0.002, 200), "c": rng.normal(0.003, 0.03, 200)})
+    verdict = pd.DataFrame({"t_stat": [3.5, 3.0, 2.0], "rw_p": [0.01, 0.02, 0.2],
+                            "by_fdr_pass": [True, True, False], "dsr": [0.99, 0.97, 0.5]}, index=list("abc"))
+    sets = stages.admit(r, verdict, cap=0.5)
+    assert sets["governed"] == ["a", "b"]            # governance alone does not deduplicate
+    assert sets["naive"] == ["a", "c"]                # correlation cap drops the near-copy b
+    for m in stages.METHODS:
+        w = stages.weights(r, ["a", "c"], m)
+        assert (w >= 0).all()
+        assert abs((r[["a", "c"]] @ w).std() * np.sqrt(12) - stages.TARGET_VOL) < 1e-9

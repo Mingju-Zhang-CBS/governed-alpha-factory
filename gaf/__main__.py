@@ -77,12 +77,40 @@ def _plot(monthly, verdict, path, label):
     plt.close(fig)
 
 
+def run_stage(stage: str, data: Path, out: Path):
+    from gaf import stages
+    from gaf.data.load import load_ff, load_private
+    study = Study.load()
+    ff = load_ff(Path("data-public"))
+    r = stages.factor_returns(load_private(data) if not (out.parent / "factor_returns.pkl").exists() else {},
+                              out.parent / "factor_returns.pkl", study)
+    ledger = governance.TrialLedger(out.parent / "real-research" / "trial_ledger.jsonl")
+    rep = Path("reports") / stage
+    rep.mkdir(parents=True, exist_ok=True)
+    if stage == "validation":
+        verdict = pd.read_csv(Path("local-runs/real-research/research_verdict.csv"), index_col=0)
+        table, frozen = stages.validation(r, verdict, study, ledger, ff)
+        table.to_csv(rep / "validation_sets.csv", float_format="%.4f", index=False)
+        singles = pd.DataFrame({n: stages.stats(stages.window(r, study, "validation")[n], ff) for n in r}).T
+        singles.to_csv(rep / "validation_factors.csv", float_format="%.4f")
+        print(table[["set", "method", "members", "ir", "t_stat", "max_dd", "ff6_alpha_t"]].round(3).to_string())
+        print("frozen sha256:", stages.freeze(frozen, table))
+    else:
+        sets, singles = stages.holdout(r, study, ledger, ff)
+        sets.to_csv(rep / "holdout_sets.csv", float_format="%.4f", index=False)
+        singles.to_csv(rep / "holdout_factors.csv", float_format="%.4f")
+        print(sets.round(3).to_string()); print(singles[["ir", "t_stat", "ff6_alpha_t"]].round(3).to_string())
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="gaf")
     ap.add_argument("--demo", action="store_true")
     ap.add_argument("--data", type=Path)
     ap.add_argument("--output", type=Path, default=Path("local-runs/latest"))
+    ap.add_argument("--stage", choices=["research", "validation", "holdout"], default="research")
     a = ap.parse_args(argv)
+    if a.data and a.stage != "research":
+        return run_stage(a.stage, a.data, a.output)
     if a.demo:
         from gaf.synthetic import make_inputs
         v = run(make_inputs(), a.output, "synthetic")
