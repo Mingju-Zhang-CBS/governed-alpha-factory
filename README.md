@@ -1,72 +1,42 @@
+![Governed Alpha Factory — Which equity signals deserve belief](assets/header.svg)
+
+[![Tests and synthetic demo](https://github.com/Mingju-Zhang-CBS/governed-alpha-factory/actions/workflows/checks.yml/badge.svg)](https://github.com/Mingju-Zhang-CBS/governed-alpha-factory/actions/workflows/checks.yml)
+
+[Research Studio](https://github.com/Mingju-Zhang-CBS) · [Research map](https://github.com/Mingju-Zhang-CBS/Quant)
+
 # Governed Alpha Factory
 
-**Can statistical screening improve an out-of-sample equity portfolio?**
+**Question:** When many equity signals can be tested cheaply, which deserve belief, and does
+enforcing that belief improve an out-of-sample portfolio?
 
-I compare three factor admission rules on 13 published signals in a monthly, point-in-time panel of the largest 3,000 eligible U.S. stocks. Gross profitability passed all four statistical screens. The governed portfolio led in validation and ranked third in the frozen holdout.
+I evaluate 13 published cross-sectional factors on a point-in-time CRSP / Compustat / I/B/E/S
+panel (U.S. top 3,000, 2000–2024, plus a one-shot 2025 test). Every trial goes into an append-only ledger, and significance
+is judged against the trial count (Harvey-Liu-Zhu, Benjamini-Yekutieli, Romano-Wolf, Deflated
+Sharpe). Three admission rules are compared under rules [pre-registered](docs/PREREGISTRATION.md)
+before validation. The holdout was opened once, after a [git-tagged freeze](docs/HOLDOUT.md).
 
-**Evidence.** Licensed CRSP, Compustat and I/B/E/S inputs with public portfolio-level aggregates. A separate synthetic demo runs without WRDS.
-
-[Corrected results](reports/REPORT.md) · [Methods](docs/METHODS.md) · [Cost erratum](reports/costs/REPORT_COSTS.md) · [Reproduce](#reproduce-the-study) · [Research directory](https://github.com/Mingju-Zhang-CBS/Quant)
+[Results](reports/REPORT.md) · [Methods](docs/METHODS.md) · [Discussion](docs/DISCUSSION.md) · [Provenance](docs/PROVENANCE.md) · [Data rights](docs/DATA_RIGHTS.md)
 
 ## Read the recorded result first
 
-Annualized IR after the corrected flat 10 bp half-spread. Portfolio definitions and weights come from the original frozen selection.
+> **Erratum (2026-12-09):** the first release double-counted flat transaction costs. All numbers here
+> use corrected costs; the [cost report](reports/costs/REPORT_COSTS.md) lists every change. The frozen
+> selection and holdout tag are unchanged, and no conclusion reverses.
 
-| Window | Governed | Naive | Kitchen sink |
-| --- | ---: | ---: | ---: |
-| Validation, 2016–2020 | 1.04 | 0.68 | 0.45 |
-| Frozen holdout, 2021–2024 | 0.48 | 0.75 | 0.80 |
-| Separately frozen 2025 test | −1.06 | −1.44 | −1.45 |
+| Stage | Window | Outcome (net of 10 bp half-spread) |
+|---|---|---|
+| Research | 2000–2015 | 13 trials, 4 single-test passes, **1 survivor of every correction**: gross profitability, t = 3.73, FF5+UMD alpha t = 4.45 |
+| Validation | 2016–2020 | Governed set leads: IR 1.04 vs 0.68 naive and 0.45 kitchen sink. The rejected asset-growth factor turns negative (t = −1.49) |
+| Holdout | 2021–2024, 48 months | Governed 0.48, naive 0.75, kitchen sink 0.80. **Primary comparison inconclusive** |
+| Fresh 2025 | 12 months, opened once after a [second freeze](docs/PREREGISTRATION_FRESH2025.md) | All three lose: governed −1.06, naive −1.44, kitchen sink −1.45 as profitability (RMW) fell 13%. Governed loses least; nothing significant |
 
-- **Factor admission.** Four of 13 factors passed the unadjusted test in 2000–2015. Gross profitability alone passed Harvey–Liu–Zhu, Benjamini–Yekutieli, Romano–Wolf and the Deflated Sharpe screen. Its research *t*-statistic was 3.73.
-- **Portfolio comparison.** The 48-month holdout gave little power to distinguish the rules. Paired differences against naive and kitchen sink had *t*-statistics of −0.74 and −0.76. Gross profitability's holdout alpha had *t* = 0.18 after Fama–French five factors and momentum.
-- **Cost correction.** The original engine charged two half-spreads per traded dollar. The [restated report](reports/REPORT.md) and [corrected data tables](reports/costs/frozen_portfolios_recosted.csv) apply one half-spread to the frozen portfolios. The original stage CSVs remain the release record.
+**Research judgment:** the multiple-testing layer did its narrow job: it rejected the factor that
+later reversed and kept the one that stayed positive. Its benefit for a combined portfolio is
+not demonstrated. The paired holdout differences have |t| < 0.8, and an IR of about 1.0 would be
+needed for t = 2 over 48 months. The surviving factor's holdout alpha against FF5+UMD is ≈ 0
+(t = 0.18), consistent with its premium being absorbed by the profitability factor.
 
-![Net portfolio curves for the three admission rules](reports/holdout/combined_portfolios.png)
-
-[Pre-registration](docs/PREREGISTRATION.md) · [Freeze and holdout protocol](docs/HOLDOUT.md) · [2025 report](reports/fresh2025/REPORT_FRESH2025.md) · [Discussion](docs/DISCUSSION.md)
-
-## Complete workflow
-
-![Workflow](assets/workflow.svg)
-
-1. Build a monthly point-in-time panel using feature inputs available by month-end. Keep the next-month return in a separate outcome column.
-2. Compute 13 literature-signed factors; no sign is fitted to data.
-3. Evaluate industry-neutral long-short portfolios net of costs; record every trial.
-4. Judge research-period significance against the number of trials.
-5. Admit factors under three rules, combine them with three methods, and select a method on validation.
-6. Freeze the selection, tag the commit and open the holdout once.
-
-## Reproduce the study
-
-Use **Python 3.12** in a fresh environment. Start with the synthetic experiment.
-
-```bash
-python -m pip install -e ".[test,ml]"
-python -m pytest
-python -m gaf --demo --output local-runs/demo
-```
-
-The licensed workflow needs your own WRDS extracts in `private-data/` and public Ken French inputs in `data-public/`. [Extract queries](docs/wrds_sql) · [Data rights](docs/DATA_RIGHTS.md)
-
-```bash
-python -m gaf --data private-data --output local-runs/real-research
-python -m gaf --data private-data --stage holdout
-```
-
-The research output path above is the input expected by the validation stage. The holdout command verifies the committed selection against the tag. A separate validation rerun uses `python -m gaf --data private-data --stage validation` and writes a new selection, so run it in a separate working copy when inspecting the published freeze. [Freeze details](docs/HOLDOUT.md)
-
-### Licensed extensions
-
-```bash
-python -m gaf.data.pull_optionm --user YOUR_WRDS_LOGIN
-python -m gaf --data private-data --extension options
-python -m gaf.data.pull_costs --user YOUR_WRDS_LOGIN
-python -m gaf.cost_study --data private-data
-python -m gaf.ml_study --data private-data
-```
-
-`python -m gaf.report` generates the report figure and post-hoc diagnostics from saved outputs. [Tests and synthetic demo runs](https://github.com/Mingju-Zhang-CBS/governed-alpha-factory/actions/workflows/checks.yml)
+![Combined portfolios by admission rule](reports/holdout/combined_portfolios.png)
 
 ## Extension 1: option-implied signals
 
@@ -103,7 +73,8 @@ overlap. **Every frozen portfolio lost money.** The equity portfolios fell 16–
 combinations fell 4–6%, as the profitability premium reversed (RMW −13%). The governed portfolio
 lost less than naive and kitchen sink, which agrees with validation, not with 2021–2024. GBM lost
 less than governed, which agrees with 2021–2024, not with validation. GBM beat the fitting-free
-composite in all three out-of-sample windows, by about 2% a year, never significantly. The pre-registered comparisons remained inconclusive over the 12-month window.
+composite in all three out-of-sample windows, by about 2% a year, never significantly. With 12
+months no comparison could be significant, as stated in advance.
 [2025 report](reports/fresh2025/REPORT_FRESH2025.md)
 
 ![Frozen portfolios in 2025](reports/fresh2025/fresh_2025_cumulative.png)
@@ -121,6 +92,43 @@ composite in all three out-of-sample windows, by about 2% a year, never signific
 | Factor evaluation | Industry neutralization, turnover-based costs, Newey-West spanning regressions ([engine.py](gaf/engine.py)) |
 | Portfolio construction | Correlation-capped admission, shrinkage mean-variance, volatility targeting ([stages.py](gaf/stages.py)) |
 | Research protocol | Pre-registration, two tagged freezes, hash-checked holdout gates, trial ledger ([reports](reports)) |
+
+## Complete workflow
+
+![Workflow](assets/workflow.svg)
+
+1. Build a monthly point-in-time panel; every column on row (stock, t) is known at the close of t.
+2. Compute 13 literature-signed factors; no sign is fitted to data.
+3. Evaluate industry-neutral long-short portfolios net of costs; record every trial.
+4. Judge research-period significance against the number of trials.
+5. Admit factors under three rules, combine them with three methods, and select a method on validation.
+6. Freeze the selection, tag the commit and open the holdout once.
+
+## Reproduce the study
+
+Use **Python 3.12**:
+
+```text
+python -m pip install -e ".[test,ml]"
+python -m pytest                                     # synthetic only; includes the look-ahead test
+python -m gaf --demo --output local-runs/demo         # synthetic market: 2 planted effects, 9 nulls
+```
+
+The real-data stages need your own WRDS extracts in `private-data/` ([queries](docs/wrds_sql)) and
+the public Ken French factor files in `data-public/`:
+
+```text
+python -m gaf --data private-data --output local-runs/real-research  # research stage and trial ledger
+python -m gaf --data private-data --stage holdout                    # verifies the published freeze against the tag
+python -m gaf.report                                 # figure and post-hoc diagnostics
+python -m gaf.data.pull_optionm --user YOU           # month-end OptionMetrics extracts (your WRDS login)
+python -m gaf --data private-data --extension options
+python -m gaf.data.pull_costs --user YOU             # monthly effective spreads (your WRDS login)
+python -m gaf.cost_study --data private-data
+python -m gaf.ml_study --data private-data
+```
+
+Run `python -m gaf --data private-data --stage validation` in a separate working copy when inspecting the published freeze. Validation writes a new selection. See the [freeze protocol](docs/HOLDOUT.md).
 
 ## Repository layout
 
